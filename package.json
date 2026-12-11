@@ -1,8 +1,8 @@
 {
   "name": "com.shaderfactory.cozyshaders",
-  "version": "0.1.0",
-  "displayName": "Dynamic Sky",
-  "description": "Dynamic Sky is a stylized sky shader.",
+  "version": "0.2.0",
+  "displayName": "Cozy Shaders",
+  "description": "Stylized URP shaders for sky, surfaces and lighting, including the Cozy Dynamic Sky and Cozy Surface Composite.",
   "unity": "6000.2",
   "unityRelease": "0b5",
   "documentationUrl": "https://github.com/RodrigoCGGomes/QuietFallsDocumentation",

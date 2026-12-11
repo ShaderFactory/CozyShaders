@@ -10,9 +10,14 @@ com.shaderfactory.cozyshaders
 - In the Package Manager window, click the '+' (Plus) icon in to top-left corner and choose the 'Install package from git URL...'
 - Insert this package's git URL (https://github.com/ShaderFactory/CozyShaders.git) and press 'Install'.
 
+### Install from disk (while developing the package)
+- Clone this repository anywhere outside your Unity project's `Assets` folder.
+- In the Package Manager, click '+' and choose **'Install package from disk...'**, then select this repository's `package.json`.
+- Edits made in the cloned folder show up in every project that installed it this way.
+
 ## 📝 How to use
-- In the folder you want to create your material in: Right click, go to  **'Create > Shader Factory > Cozy Materials...'**
-- In the 'Cozy Materials' category, you will have options of which material you would like to create. Each option will use a different shader and serves a different purpose.
+- In the folder you want to create your material in: Right click, go to  **'Create > Shader Factory > Cozy Surface Material'**.
+- This creates a material that uses the Cozy Surface Composite shader.
 
 For a list of what each option does, refer to the 'Shaders Included' section below:
 

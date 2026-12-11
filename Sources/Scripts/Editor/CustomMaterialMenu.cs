@@ -1,6 +1,10 @@
+// This folder is compiled by the package's runtime assembly (the root asmdef),
+// so Unity does not treat it as an Editor folder. The whole file, including the
+// UnityEditor using, stays inside UNITY_EDITOR so player builds still compile.
+#if UNITY_EDITOR
 using UnityEditor;
 using UnityEngine;
-#if UNITY_EDITOR
+
 public class CustomMaterialMenu
 {
     [MenuItem("Assets/Create/Shader Factory/Cozy Surface Material", false, 10)]
