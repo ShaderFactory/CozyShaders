@@ -3,6 +3,14 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.7.1] - 2026-12-13
+
+### Changed
+- Cleaned up the Cozy Dynamic Sky graph without changing how it renders (checked with before/after renders
+  at four times of day): removed 33 disconnected nodes, the unused TEST VALUE / REMAP TEST properties and
+  four empty groups; grouped the cloud layers and loose nodes; added notes that explain the graph.
+  A copy of the previous graph is kept in `ShaderGraph/Backup` (hidden from the shader menu).
+
 ## [0.7.0] - 2026-12-13
 
 ### Changed
