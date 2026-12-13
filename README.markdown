@@ -23,6 +23,22 @@ com.shaderfactory.cozyshaders
 - In the folder you want to create your material in: Right click, go to  **'Create > Shader Factory > Cozy Surface Material'**.
 - This creates a material that uses the Cozy Surface Composite shader.
 
+### ☀️ Cozy Sky (day and night)
+- Pick **GameObject > Cozy Shaders > Cozy Sky**. This adds a "Cozy Sky" object with a Sky Controller and
+  Sun and Moon lights, puts the sky material in Lighting > Environment and turns on fog. If the scene
+  already has a directional light, you can reuse it as the sun or turn it off.
+- Or drag `Sources/Cozy Dynamic Sky/Prefabs/Cozy Sky.prefab` into the scene, then press **Fix** in its Inspector.
+- Drag the **Time of Day** slider in the Inspector to preview the whole day in Edit mode.
+- The look lives in a **Sky Profile** asset (sky, horizon, sun, moon, ambient light, fog, stars and clouds).
+  Press **New Profile** to make your own copy, then edit it right in the controller's Inspector.
+- From code: `skyController.SetTime(hours)` from your game clock, and
+  `skyController.SetProfile(otherProfile, blendSeconds)` to blend to another look. Turn on **Auto Cycle**
+  to let the day run by itself while testing.
+- Sunrise, Sunset, Night Start and Night End events (in the Inspector and as C# events) let things like
+  street lights switch on and off.
+- Other shaders can follow the sky by reading the global values in `SkyShaderProperties`
+  (for example `_CozyTimeOfDay`, `_CozyDaylight`, `_CozySunDirection`, `_CozyFogColor`).
+
 For a list of what each option does, refer to the 'Shaders Included' section below:
 
 ## 🎨 Shaders Included (Scripts)

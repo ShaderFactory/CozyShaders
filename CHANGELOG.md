@@ -3,6 +3,40 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-13
+
+### Added
+- Cozy Sky: one Sky Controller owns the time of day (0 to 24) and drives the sun and moon lights,
+  ambient light, fog and the sky shader from it.
+  - `SkyProfile` asset (Create > Cozy Shaders > Sky Profile) holds the look: zenith, horizon and ground
+    colors, sun and moon, ambient light, fog, stars and clouds. Gradients run over the day.
+    `Default Sky Profile` reproduces the previous sample-scene look.
+  - `SkyController.SetTime(hours)` for a game clock, optional Auto Cycle for testing, and
+    `SetProfile(profile, blendSeconds)` to blend between profiles.
+  - Sunrise, Sunset, Night Start and Night End events (UnityEvents and C# events).
+  - GameObject > Cozy Shaders > Cozy Sky sets up the controller, Sun and Moon lights, skybox and fog in
+    one click, and can reuse an existing directional light as the sun.
+  - Inspector with a time slider, a New Profile button, the profile's settings inline, and a warning
+    with a Fix button when the scene no longer matches the controller (for example a changed skybox).
+  - `Cozy Sky.prefab`.
+  - Global shader values (`SkyShaderProperties`, all prefixed `_Cozy`) that other shaders can read.
+
+### Changed
+- Breaking: the Cozy Dynamic Sky shader now reads its time-dependent values as global shader values set
+  by the Sky Controller, instead of material properties. Without a Sky Controller in the scene the sky
+  renders black. Moved out of the material: MainLightDirection, SkyColorDay, SkyColorNight, GroundColor,
+  SunColor, SunSize, SunIntensity, StarsIntensity, CloudDensity, CloudOpacity, CloudThickness,
+  CloudContrast and CloudSpeedMultiplier. Shape settings (blends, exposure, cloud and star height) stay
+  on the material.
+- Breaking: the horizon color is no longer a gradient baked into the shader; it comes from the profile.
+  The sky's day and night zenith colors are now one zenith color over the day.
+- The sample scenes (Shader Sample Scene, Rain Example) use the Cozy Sky.
+
+### Removed
+- Breaking: `MainLightDirection`, `SimpleSunRotate` and `GradientFactory`. Use `SkyController`,
+  `SkyProfile` and `SkyProfileDefaults`. Street-pole lights are now switched with the controller's
+  Night Start and Night End events.
+
 ## [0.3.0] - 2026-12-13
 
 ### Added

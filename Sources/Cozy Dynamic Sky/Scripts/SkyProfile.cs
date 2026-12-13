@@ -1,0 +1,103 @@
+using UnityEngine;
+
+namespace ShaderFactory.CozyShaders
+{
+    /// <summary>
+    /// The look of a sky: colors over the day, sun, moon, ambient light, fog, stars and clouds.
+    /// A Sky Controller evaluates it at the current time of day. Make one profile per biome,
+    /// season or weather and switch between them with <see cref="SkyController.SetProfile"/>.
+    ///
+    /// Every gradient runs over one day: left edge = midnight, middle = noon, right edge = midnight.
+    /// </summary>
+    [CreateAssetMenu(menuName = "Cozy Shaders/Sky Profile", fileName = "New Sky Profile", order = 100)]
+    public class SkyProfile : ScriptableObject
+    {
+        [Header("Sky colors over the day (left: midnight, middle: noon, right: midnight)")]
+        [Tooltip("Color straight up.")]
+        public Gradient zenithColor = SkyProfileDefaults.CreateZenithGradient();
+        [Tooltip("Color at the horizon.")]
+        public Gradient horizonColor = SkyProfileDefaults.CreateHorizonGradient();
+        [Tooltip("Color below the horizon.")]
+        public Gradient groundColor = SkyProfileDefaults.CreateGroundGradient();
+
+        [Header("Sun")]
+        [Tooltip("Color of the sun light over the day. Also tints the sun disc in the sky.")]
+        public Gradient sunColor = SkyProfileDefaults.CreateSunColorGradient();
+        [Tooltip("Sun light intensity when the sun is high. It fades out on its own as the sun sets.")]
+        [Min(0f)] public float sunIntensity = SkyProfileDefaults.SunIntensity;
+        [Tooltip("Color of the sun disc drawn in the sky, multiplied by the sun color.")]
+        public Color sunDiscColor = SkyProfileDefaults.SunDiscColor;
+        [Range(0f, 0.5f)] public float sunSize = SkyProfileDefaults.SunSize;
+        [Tooltip("Brightness of the sun disc drawn in the sky.")]
+        [Min(0f)] public float sunDiscIntensity = SkyProfileDefaults.SunDiscIntensity;
+
+        [Header("Moon")]
+        public Color moonColor = SkyProfileDefaults.MoonColor;
+        [Tooltip("Moon light intensity when the moon is high.")]
+        [Min(0f)] public float moonIntensity = SkyProfileDefaults.MoonIntensity;
+
+        [Header("Ambient light (Trilight) over the day")]
+        public Gradient ambientSkyColor = SkyProfileDefaults.CreateAmbientSkyGradient();
+        public Gradient ambientEquatorColor = SkyProfileDefaults.CreateAmbientEquatorGradient();
+        public Gradient ambientGroundColor = SkyProfileDefaults.CreateAmbientGroundGradient();
+
+        [Header("Fog")]
+        public Gradient fogColor = SkyProfileDefaults.CreateFogGradient();
+        [Tooltip("Density for Exponential and Exponential Squared fog.")]
+        [Min(0f)] public float fogDensity = SkyProfileDefaults.FogDensity;
+
+        [Header("Stars")]
+        [Min(0f)] public float starsIntensity = 1f;
+
+        [Header("Clouds")]
+        [Range(0f, 1f)] public float cloudDensity = 0.5f;
+        [Range(0f, 1f)] public float cloudOpacity = 0f;
+        [Min(0f)] public float cloudThickness = 1f;
+        [Min(0f)] public float cloudContrast = 1f;
+        [Tooltip("Multiplies how fast the clouds drift.")]
+        public float cloudSpeed = 1f;
+
+        /// <summary> The look of this profile at <paramref name="timeOfDayHours"/> (0 to 24). </summary>
+        public SkyLook Evaluate(float timeOfDayHours)
+        {
+            // Gradients run from 0 (midnight) to 1 (the next midnight).
+            float dayFraction = Mathf.Repeat(timeOfDayHours, SkyController.HoursPerDay) / SkyController.HoursPerDay;
+
+            SkyLook look;
+            look.zenithColor = EvaluateGradient(zenithColor, dayFraction);
+            look.horizonColor = EvaluateGradient(horizonColor, dayFraction);
+            look.groundColor = EvaluateGradient(groundColor, dayFraction);
+
+            look.sunColor = EvaluateGradient(sunColor, dayFraction);
+            look.sunIntensity = sunIntensity;
+            look.sunDiscColor = sunDiscColor;
+            look.sunSize = sunSize;
+            look.sunDiscIntensity = sunDiscIntensity;
+
+            look.moonColor = moonColor;
+            look.moonIntensity = moonIntensity;
+
+            look.ambientSkyColor = EvaluateGradient(ambientSkyColor, dayFraction);
+            look.ambientEquatorColor = EvaluateGradient(ambientEquatorColor, dayFraction);
+            look.ambientGroundColor = EvaluateGradient(ambientGroundColor, dayFraction);
+
+            look.fogColor = EvaluateGradient(fogColor, dayFraction);
+            look.fogDensity = fogDensity;
+
+            look.starsIntensity = starsIntensity;
+
+            look.cloudDensity = cloudDensity;
+            look.cloudOpacity = cloudOpacity;
+            look.cloudThickness = cloudThickness;
+            look.cloudContrast = cloudContrast;
+            look.cloudSpeed = cloudSpeed;
+
+            return look;
+        }
+
+        private static Color EvaluateGradient(Gradient gradient, float dayFraction)
+        {
+            return gradient != null ? gradient.Evaluate(dayFraction) : Color.black;
+        }
+    }
+}

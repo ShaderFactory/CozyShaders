@@ -1,0 +1,36 @@
+using UnityEngine;
+
+namespace ShaderFactory.CozyShaders
+{
+    /// <summary>
+    /// Global shader values the Sky Controller sets once per frame with Shader.SetGlobal*.
+    /// The Cozy Dynamic Sky shader reads them, and any other shader (water, terrain, foliage)
+    /// can declare the same names as global properties to stay in sync with the sky.
+    /// </summary>
+    public static class SkyShaderProperties
+    {
+        // Read by the Cozy Dynamic Sky shader.
+        public static readonly int SunDirection = Shader.PropertyToID("_CozySunDirection");
+        public static readonly int ZenithColor = Shader.PropertyToID("_CozyZenithColor");
+        public static readonly int HorizonColor = Shader.PropertyToID("_CozyHorizonColor");
+        public static readonly int GroundColor = Shader.PropertyToID("_CozyGroundColor");
+        public static readonly int SunDiscColor = Shader.PropertyToID("_CozySunDiscColor");
+        public static readonly int SunSize = Shader.PropertyToID("_CozySunSize");
+        public static readonly int SunDiscIntensity = Shader.PropertyToID("_CozySunDiscIntensity");
+        public static readonly int StarsIntensity = Shader.PropertyToID("_CozyStarsIntensity");
+        public static readonly int CloudDensity = Shader.PropertyToID("_CozyCloudDensity");
+        public static readonly int CloudOpacity = Shader.PropertyToID("_CozyCloudOpacity");
+        public static readonly int CloudThickness = Shader.PropertyToID("_CozyCloudThickness");
+        public static readonly int CloudContrast = Shader.PropertyToID("_CozyCloudContrast");
+        public static readonly int CloudSpeed = Shader.PropertyToID("_CozyCloudSpeed");
+
+        // Not used by the sky itself; set for other shaders that want to follow the time of day.
+        /// <summary> Time of day in hours, 0 to 24. </summary>
+        public static readonly int TimeOfDay = Shader.PropertyToID("_CozyTimeOfDay");
+        /// <summary> 0 when the sun is below the horizon, 1 when it is well above it. </summary>
+        public static readonly int Daylight = Shader.PropertyToID("_CozyDaylight");
+        public static readonly int MoonDirection = Shader.PropertyToID("_CozyMoonDirection");
+        public static readonly int SunColor = Shader.PropertyToID("_CozySunColor");
+        public static readonly int FogColor = Shader.PropertyToID("_CozyFogColor");
+    }
+}
