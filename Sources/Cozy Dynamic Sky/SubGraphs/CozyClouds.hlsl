@@ -1,0 +1,162 @@
+#ifndef COZY_CLOUDS_INCLUDED
+#define COZY_CLOUDS_INCLUDED
+
+// Layered sky clouds for the Cozy Dynamic Sky (used by the Sub_CozyClouds subgraph).
+//
+// The clouds are a stack of flat slices. Every slice is the view direction projected on a ceiling plane
+// (xz / y), sampled with a slightly bigger scale than the slice below it. Seen from the ground that is the
+// same as a slightly higher plane, so the slices drift apart as the view turns and the stack reads as
+// one thick, soft cloud. The slices are composited front to back, bottom slice first.
+
+// Upper bound for the loop, so the compiler knows how far it can go. Layers above it are clamped.
+#define COZY_CLOUDS_MAX_LAYERS 32
+
+float CozyCloudsHash(float2 p)
+{
+    p = frac(p * float2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return frac(p.x * p.y);
+}
+
+// Smooth value noise in 0..1.
+float CozyCloudsValueNoise(float2 p)
+{
+    float2 cell = floor(p);
+    float2 f = frac(p);
+    float2 u = f * f * (3.0 - 2.0 * f);
+    float a = CozyCloudsHash(cell);
+    float b = CozyCloudsHash(cell + float2(1.0, 0.0));
+    float c = CozyCloudsHash(cell + float2(0.0, 1.0));
+    float d = CozyCloudsHash(cell + float2(1.0, 1.0));
+    return lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
+}
+
+// Four octaves of value noise, in 0..1.
+float CozyCloudsFbm(float2 p)
+{
+    float value = 0.0;
+    float amplitude = 0.5;
+    for (int octave = 0; octave < 4; octave++)
+    {
+        value += amplitude * CozyCloudsValueNoise(p);
+        p = p * 2.03 + 17.1;
+        amplitude *= 0.5;
+    }
+    return value / 0.9375;
+}
+
+// Cloud shape at one slice: a large drifting shape broken up by a faster detail noise, the way the old
+// graph multiplied two Simple Noise nodes. Returns how much cloud is there, 0..1.
+float CozyCloudsShape(float2 uv, float2 wind, float threshold, float sharpness)
+{
+    float shape = CozyCloudsFbm(uv + wind);
+    float detail = CozyCloudsFbm(uv * 3.1 - wind * 2.0);
+    float density = shape * 0.75 + detail * 0.25;
+    return saturate((density - threshold) * sharpness);
+}
+
+// Henyey-Greenstein phase, scaled so it is about 3 looking straight at the sun (g = 0.7) and close to 0 looking
+// away from it. This is what makes thin cloud edges glow when the sun is behind them.
+float CozyCloudsForwardScatter(float cosAngle, float g)
+{
+    float g2 = g * g;
+    return (1.0 - g2) / pow(max(1.0 + g2 - 2.0 * g * cosAngle, 1e-4), 1.5) * (1.0 - g) / (1.0 + g);
+}
+
+// ViewDir: normalized direction from the camera into the sky (world space).
+// SunDirection: the direction the sunlight travels in (_CozySunDirection), so it points down at noon.
+// Layers: how many slices (1 to 32). Coverage: how much of the sky is cloudy (0..1).
+// Thickness: how far apart the slices are, so how tall the clouds look. Contrast: how sharp the edges are.
+// Speed: drift speed. Scale: size of the cloud pattern (bigger = smaller clouds).
+// Opacity: overall strength (0 hides the clouds). SilverLining: glow of thin edges when the sun is behind.
+// Color is premultiplied by Alpha: final = sky * (1 - Alpha) + Color.
+void CozyClouds_float(float3 ViewDir, float3 SunDirection, float3 SunColor, float3 ZenithColor, float3 HorizonColor,
+    float Layers, float Coverage, float Thickness, float Contrast, float Speed, float Scale, float Opacity,
+    float SilverLining, float Time, out float3 Color, out float Alpha)
+{
+    Color = 0.0;
+    Alpha = 0.0;
+
+    float3 direction = normalize(ViewDir);
+    // Clouds fade out toward the horizon, where the projection stretches to infinity.
+    float horizonFade = saturate(direction.y * 6.0);
+    if (horizonFade <= 0.0 || Opacity <= 0.0)
+    {
+        return;
+    }
+
+    int layerCount = clamp((int)round(Layers), 1, COZY_CLOUDS_MAX_LAYERS);
+    float2 ceilingUV = direction.xz / max(direction.y, 0.05);
+    float2 wind = float2(1.0, 0.35) * Time * Speed * 0.01;
+
+    // The Sky Controller sends the direction the sunlight travels in; the clouds need the way to the sun.
+    float3 sunDirection = -normalize(SunDirection);
+    // Sunlight on the clouds fades out as the sun sets, so at night only the sky colors light them.
+    float sunAbove = saturate(sunDirection.y * 4.0 + 0.25);
+    float3 sunLight = max(SunColor, 0.0) * sunAbove;
+    float3 skyLight = lerp(HorizonColor, ZenithColor, 0.5);
+    // A short step toward the sun on the ceiling plane, to see whether cloud above shades this spot.
+    float2 towardSun = sunDirection.xz / max(abs(sunDirection.y), 0.2) * 0.08;
+    float cosToSun = dot(direction, sunDirection);
+    float scatter = CozyCloudsForwardScatter(cosToSun, 0.7);
+    // 1 looking straight at the sun, falling off quickly away from it.
+    float backlit = pow(saturate(cosToSun * 0.5 + 0.5), 6.0);
+
+    float threshold = 1.0 - saturate(Coverage);
+    float sharpness = 2.0 + max(Contrast, 0.0) * 6.0;
+    // Each slice is thinner when there are more of them, but not by the full count, so more layers make
+    // the clouds a bit thicker and fuller instead of only smoother.
+    float sliceExponent = 3.0 / sqrt((float)layerCount);
+
+    float transmittance = 1.0;
+    for (int layer = 0; layer < COZY_CLOUDS_MAX_LAYERS; layer++)
+    {
+        if (layer >= layerCount || transmittance < 0.01)
+        {
+            break;
+        }
+
+        // 0 = bottom slice, 1 = top slice.
+        float height = layerCount > 1 ? layer / (float)(layerCount - 1) : 0.0;
+        float2 uv = ceilingUV * Scale * 0.1 * (1.0 + height * max(Thickness, 0.0) * 0.4);
+        // Higher slices keep only the cores, so the stack is wide at the base and rounded on top.
+        float sliceThreshold = threshold + height * 0.35;
+        float cloud = CozyCloudsShape(uv, wind, sliceThreshold, sharpness);
+        if (cloud <= 0.0)
+        {
+            continue;
+        }
+
+        float sliceAlpha = 1.0 - pow(saturate(1.0 - cloud), sliceExponent);
+        float shade = CozyCloudsShape(uv + towardSun, wind, sliceThreshold, sharpness);
+        float direct = lerp(1.0, 0.45, shade) * lerp(0.75, 1.0, height);
+        // With the sun behind the clouds, their thick cores go darker so the glowing edges stand out.
+        direct *= lerp(1.0, 0.5, backlit * cloud);
+        // Thin parts (cloud near 0 or the start of an edge) let the most light through.
+        float thinness = saturate(1.0 - cloud) * saturate(cloud * 4.0);
+        float silver = scatter * thinness * max(SilverLining, 0.0) * 1.5;
+
+        float3 sliceColor = skyLight * lerp(0.8, 1.0, height) + sunLight * (direct + silver);
+        Color += transmittance * sliceAlpha * sliceColor;
+        Alpha += transmittance * sliceAlpha;
+        transmittance *= 1.0 - sliceAlpha;
+    }
+
+    float strength = saturate(Opacity) * horizonFade;
+    Color *= strength;
+    Alpha *= strength;
+}
+
+void CozyClouds_half(half3 ViewDir, half3 SunDirection, half3 SunColor, half3 ZenithColor, half3 HorizonColor,
+    half Layers, half Coverage, half Thickness, half Contrast, half Speed, half Scale, half Opacity,
+    half SilverLining, half Time, out half3 Color, out half Alpha)
+{
+    float3 color;
+    float alpha;
+    CozyClouds_float(ViewDir, SunDirection, SunColor, ZenithColor, HorizonColor, Layers, Coverage, Thickness,
+        Contrast, Speed, Scale, Opacity, SilverLining, Time, color, alpha);
+    Color = (half3)color;
+    Alpha = (half)alpha;
+}
+
+#endif

@@ -3,6 +3,23 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.8.0] - 2026-12-13
+
+### Added
+- Clouds are drawn in the Cozy Dynamic Sky. The new `Sub_CozyClouds` subgraph (loop in `CozyClouds.hlsl`)
+  stacks cloud slices like the old layered clouds did, but the number of slices is now a setting:
+  **Cloud Layers** on the Sky Profile (1 to 32, default 8; more layers look fuller and cost more).
+- The sun lights the clouds: warm at sunrise and sunset, dark at night, with self-shadowing. With the sun
+  behind them, thick cores go darker and thin edges glow (**Cloud Silver Lining** on the Sky Profile, default 1).
+  Clouds cover the sun disc and the stars.
+- New shader globals `_CozyCloudLayers` and `_CozyCloudSilverLining`; the sky now also reads `_CozySunColor`.
+
+### Changed
+- The old cloud nodes in the sky graph (which only hid the stars) are replaced by the new subgraph. The
+  `Sub_LayeredClouds` subgraph stays in the package. Cloud Height on the sky material now sets the size of the
+  cloud pattern (bigger = smaller clouds). Sky Profiles keep Cloud Opacity at 0 by default, so raise it to see
+  the clouds.
+
 ## [0.7.1] - 2026-12-13
 
 ### Changed

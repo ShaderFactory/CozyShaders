@@ -56,6 +56,10 @@ namespace ShaderFactory.CozyShaders
         [Min(0f)] public float cloudContrast = 1f;
         [Tooltip("Multiplies how fast the clouds drift.")]
         public float cloudSpeed = 1f;
+        [Tooltip("How many stacked slices make up the clouds. More look thicker and smoother but cost more.")]
+        [Range(1, 32)] public int cloudLayers = 8;
+        [Tooltip("How much thin cloud edges glow when the sun is behind them.")]
+        [Min(0f)] public float cloudSilverLining = 1f;
 
         /// <summary> The look of this profile at <paramref name="timeOfDayHours"/> (0 to 24). </summary>
         public SkyLook Evaluate(float timeOfDayHours)
@@ -91,6 +95,8 @@ namespace ShaderFactory.CozyShaders
             look.cloudThickness = cloudThickness;
             look.cloudContrast = cloudContrast;
             look.cloudSpeed = cloudSpeed;
+            look.cloudLayers = cloudLayers;
+            look.cloudSilverLining = cloudSilverLining;
 
             return look;
         }

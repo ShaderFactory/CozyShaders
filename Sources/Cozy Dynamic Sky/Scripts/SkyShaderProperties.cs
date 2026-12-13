@@ -23,6 +23,8 @@ namespace ShaderFactory.CozyShaders
         public static readonly int CloudThickness = Shader.PropertyToID("_CozyCloudThickness");
         public static readonly int CloudContrast = Shader.PropertyToID("_CozyCloudContrast");
         public static readonly int CloudSpeed = Shader.PropertyToID("_CozyCloudSpeed");
+        public static readonly int CloudLayers = Shader.PropertyToID("_CozyCloudLayers");
+        public static readonly int CloudSilverLining = Shader.PropertyToID("_CozyCloudSilverLining");
 
         // Not used by the sky itself; set for other shaders that want to follow the time of day.
         /// <summary> Time of day in hours, 0 to 24. </summary>

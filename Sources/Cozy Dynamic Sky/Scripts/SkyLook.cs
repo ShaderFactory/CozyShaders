@@ -35,6 +35,9 @@ namespace ShaderFactory.CozyShaders
         public float cloudThickness;
         public float cloudContrast;
         public float cloudSpeed;
+        // Kept as a float so it can blend between profiles; the shader rounds it to whole layers.
+        public float cloudLayers;
+        public float cloudSilverLining;
 
         /// <summary> Blends every value from <paramref name="from"/> to <paramref name="to"/>. </summary>
         public static SkyLook Lerp(SkyLook from, SkyLook to, float amount)
@@ -69,6 +72,8 @@ namespace ShaderFactory.CozyShaders
             result.cloudThickness = Mathf.Lerp(from.cloudThickness, to.cloudThickness, t);
             result.cloudContrast = Mathf.Lerp(from.cloudContrast, to.cloudContrast, t);
             result.cloudSpeed = Mathf.Lerp(from.cloudSpeed, to.cloudSpeed, t);
+            result.cloudLayers = Mathf.Lerp(from.cloudLayers, to.cloudLayers, t);
+            result.cloudSilverLining = Mathf.Lerp(from.cloudSilverLining, to.cloudSilverLining, t);
 
             return result;
         }
