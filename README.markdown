@@ -37,9 +37,9 @@ com.shaderfactory.cozyshaders
 - Sunrise, Sunset, Night Start and Night End events (in the Inspector and as C# events) let things like
   street lights switch on and off.
 - **Baked ambient occlusion:** mark the scenery Static and press **Bake Ambient Occlusion** in the Sky
-  Controller Inspector. It bakes only how much sky each spot sees; the colour still comes from the sky at
-  the current time, and nothing bounces. Bake again after moving static objects. Untick a quality level
-  (for example Mobile) to keep it on ambient light only.
+  Controller Inspector. It bakes lightmaps that hold only how much sky each spot sees; the Cozy shaders
+  tint them with the sky at the current time, and nothing bounces. Meshes need lightmap UVs (Generate
+  Lightmap UVs in the model import settings). Bake again after moving static objects.
 - Other shaders can follow the sky by reading the global values in `SkyShaderProperties`
   (for example `_CozyTimeOfDay`, `_CozyDaylight`, `_CozySunDirection`, `_CozyFogColor`).
 

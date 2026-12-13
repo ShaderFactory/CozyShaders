@@ -3,7 +3,6 @@
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace ShaderFactory.CozyShaders
 {
@@ -68,29 +67,7 @@ namespace ShaderFactory.CozyShaders
 
             EditorGUILayout.Space();
             EditorGUILayout.LabelField("Baked Ambient Occlusion", EditorStyles.boldLabel);
-            EditorGUILayout.LabelField("Bakes how much sky each spot sees. The colour still comes from the sky at the current time; nothing bounces.", EditorStyles.wordWrappedMiniLabel);
-
-            // Per platform: each quality level's URP asset decides whether the baked occlusion is used.
-            // Levels without it (for example Mobile) light the scene with the profile's ambient light only.
-            EditorGUILayout.LabelField("Use baked occlusion on quality level:", EditorStyles.miniLabel);
-            string[] levels = QualitySettings.names;
-            int currentLevel = QualitySettings.GetQualityLevel();
-            for (int level = 0; level < levels.Length; level++)
-            {
-                RenderPipelineAsset pipeline = SkyLightingBaker.GetQualityLevelPipeline(level);
-                if (pipeline == null)
-                {
-                    continue;
-                }
-
-                bool uses = SkyLightingBaker.UsesBakedLighting(pipeline);
-                string label = $"{levels[level]}{(level == currentLevel ? " (current)" : "")}  ({pipeline.name})";
-                bool wanted = EditorGUILayout.ToggleLeft(label, uses);
-                if (wanted != uses)
-                {
-                    SkyLightingBaker.SetUsesBakedLighting(pipeline, wanted);
-                }
-            }
+            EditorGUILayout.LabelField("Bakes how much sky each spot sees into lightmaps. Cozy shaders tint it with the sky at the current time; nothing bounces.", EditorStyles.wordWrappedMiniLabel);
 
             List<string> setupProblems = SkyLightingBaker.FindSetupProblems(controller);
             if (setupProblems.Count > 0)
@@ -99,7 +76,7 @@ namespace ShaderFactory.CozyShaders
             }
             else
             {
-                EditorGUILayout.HelpBox(SkyLightingBaker.DescribeBake(controller), MessageType.None);
+                EditorGUILayout.HelpBox(SkyLightingBaker.DescribeBake(), MessageType.None);
             }
 
             using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode))
@@ -112,7 +89,7 @@ namespace ShaderFactory.CozyShaders
                     }
                 }
                 else if (GUILayout.Button(new GUIContent("Bake Ambient Occlusion",
-                             "Bakes sky occlusion for static objects (Contribute GI). Bake again after moving them.")))
+                             "Bakes sky occlusion lightmaps for static objects (Contribute GI). Bake again after moving them.")))
                 {
                     SkyLightingBaker.BakeAmbientOcclusion(controller);
                 }

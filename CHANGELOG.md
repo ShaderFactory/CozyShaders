@@ -7,17 +7,16 @@ All notable changes to Cozy Shaders are recorded here. The package follows
 
 ### Added
 - Baked ambient occlusion that follows the sky. "Bake Ambient Occlusion" in the Sky Controller Inspector
-  bakes only how much sky each spot sees (Adaptive Probe Volumes Sky Occlusion). At runtime URP multiplies
-  it by the ambient light the Sky Controller sets, so corners, tunnels and the space under roofs get darker
-  while their colour still changes with the time of day. Nothing is bounced: the sun and moon stay Realtime.
-- The button sets up what is missing first: Adaptive Probe Volumes on the current quality level's URP asset,
-  a global Adaptive Probe Volume, Lighting Settings with Baked Global Illumination and the GPU lightmapper,
-  Realtime sun and moon, static renderers reading Light Probes, and a Baking Set with Sky Occlusion and
-  dilation on (probes every 0.5 m for a new one).
-- Per-platform choice: the Inspector lists every quality level with a toggle. Levels without it (for example
-  Mobile) keep the Sky Profile's ambient light without occlusion.
+  bakes lightmaps under a plain white sky with no baked lights, so they hold only how much sky each spot
+  sees. Nothing bounces, and the sun and moon stay Realtime.
+- The button sets up what is missing first: Lighting Settings with Baked Global Illumination (non-directional
+  lightmaps), Realtime sun and moon, static renderers receiving GI from Lightmaps, and Light Probe Groups
+  instead of Adaptive Probe Volumes on the current URP asset. It puts the sky's ambient light back afterwards.
 
 ### Changed
+- `CozyLitBehaviour` (so `CozySurfaceComposite`): on lightmapped objects the ambient light is now the live
+  trilight sky colour (Ambient node, picked by the surface normal) multiplied by the lightmap, so baked
+  occlusion keeps the colour of the current time of day. Objects without lightmaps are unchanged.
 - The Cozy Sky editor scripts moved into their own Editor-only assembly, `shaderfactory.cozyshaders.editor`.
 
 ## [0.4.0] - 2026-12-13

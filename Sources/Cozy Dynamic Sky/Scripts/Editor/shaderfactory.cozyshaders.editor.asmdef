@@ -2,9 +2,7 @@
     "name": "shaderfactory.cozyshaders.editor",
     "rootNamespace": "ShaderFactory.CozyShaders",
     "references": [
-        "shaderfactory.cozyshaders",
-        "Unity.RenderPipelines.Core.Runtime",
-        "Unity.RenderPipelines.Core.Editor"
+        "shaderfactory.cozyshaders"
     ],
     "includePlatforms": [
         "Editor"
