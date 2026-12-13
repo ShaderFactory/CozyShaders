@@ -20,6 +20,7 @@ All notable changes to Cozy Shaders are recorded here. The package follows
 - **Ambient Occlusion On Sunlight** on the Sky Controller (0 to 1, default 1): how much the baked occlusion also
   darkens direct sunlight (global `_CozyAmbientOcclusionOnSunlight`). 0 darkens only the sky light; 1 keeps
   corners dark in full sun for a painted look.
+- The occlusion multiplies the ambient light after its minimum-brightness remap, so occluded spots can reach black.
 - `SkyController.HoldAmbientLight`: while true, Sky Controllers leave the ambient light alone. The bake uses it so
   the white sky stays white (and the scene does not flicker) until the bake is done.
 
