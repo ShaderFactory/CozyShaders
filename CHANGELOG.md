@@ -3,6 +3,12 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] - 2026-12-13
+
+### Added
+- Cozy Time of Day overlay in the Scene view, next to the built-in ones such as Cameras. Its slider drives
+  the Sky Controller in the open scene, follows the time while it changes in Play mode, and can be undone.
+
 ## [0.5.1] - 2026-12-13
 
 ### Fixed

@@ -29,6 +29,8 @@ com.shaderfactory.cozyshaders
   already has a directional light, you can reuse it as the sun or turn it off.
 - Or drag `Sources/Cozy Dynamic Sky/Prefabs/Cozy Sky.prefab` into the scene, then press **Fix** in its Inspector.
 - Drag the **Time of Day** slider in the Inspector to preview the whole day in Edit mode.
+- The **Cozy Time of Day** overlay puts the same slider in the Scene view, next to Cameras. Show or hide it
+  from the Scene view's Overlays menu (the ` key).
 - The look lives in a **Sky Profile** asset (sky, horizon, sun, moon, ambient light, fog, stars and clouds).
   Press **New Profile** to make your own copy, then edit it right in the controller's Inspector.
 - From code: `skyController.SetTime(hours)` from your game clock, and
