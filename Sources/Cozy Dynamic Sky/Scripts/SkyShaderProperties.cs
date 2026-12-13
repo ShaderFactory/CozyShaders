@@ -34,7 +34,9 @@ namespace ShaderFactory.CozyShaders
         public static readonly int FogColor = Shader.PropertyToID("_CozyFogColor");
 
         // Read by the Cozy surface shaders (CozyLitBehaviour, through CozyAmbientOcclusion.hlsl).
-        /// <summary> How much darker baked ambient occlusion gets: the lightmap is raised to the power 1 + this value. </summary>
+        /// <summary> How much darker shaded spots get: their distance below 1 is scaled by 1 + this value. </summary>
         public static readonly int AmbientOcclusionDarkness = Shader.PropertyToID("_CozyAmbientOcclusionDarkness");
+        /// <summary> How far shading reaches out from corners: the occlusion is raised to the power 1 + this value. </summary>
+        public static readonly int AmbientOcclusionSpread = Shader.PropertyToID("_CozyAmbientOcclusionSpread");
     }
 }

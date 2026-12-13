@@ -12,9 +12,10 @@ All notable changes to Cozy Shaders are recorded here. The package follows
 - The button sets up what is missing first: Lighting Settings with Baked Global Illumination (non-directional
   lightmaps), Realtime sun and moon, static renderers receiving GI from Lightmaps, and Light Probe Groups
   instead of Adaptive Probe Volumes on the current URP asset. It puts the sky's ambient light back afterwards.
-- **Ambient Occlusion Darkness** on the Sky Controller (0 to 4, default 1): the Cozy shaders raise the baked
-  occlusion to the power 1 + darkness, so shaded spots get deeper while open areas stay bright. It is sent as the
-  global `_CozyAmbientOcclusionDarkness` and read by `CozyAmbientOcclusion.hlsl` in `CozyLitBehaviour`.
+- **Ambient Occlusion Darkness** and **Spread** on the Sky Controller, read live by the Cozy shaders through the
+  globals `_CozyAmbientOcclusionDarkness` / `_CozyAmbientOcclusionSpread` (`CozyAmbientOcclusion.hlsl` in
+  `CozyLitBehaviour`). Darkness scales how far shaded spots drop below 1, so the darkest spots reach black first;
+  Spread raises the occlusion to a power so the shading reaches further out from corners.
 - `SkyController.HoldAmbientLight`: while true, Sky Controllers leave the ambient light alone. The bake uses it so
   the white sky stays white (and the scene does not flicker) until the bake is done.
 

@@ -49,9 +49,12 @@ namespace ShaderFactory.CozyShaders
         [SerializeField] private bool driveFog = true;
 
         [Header("Baked ambient occlusion")]
-        [Tooltip("How much darker the baked ambient occlusion gets in the Cozy shaders. 0 shows the lightmap as baked; higher values deepen the shaded spots and keep open areas bright.")]
+        [Tooltip("How much darker shaded spots get in the Cozy shaders. 0 shows the lightmap as baked; higher values push the darkest spots to black while open areas stay bright.")]
         [Range(0f, 4f)]
-        [SerializeField] private float ambientOcclusionDarkness = 1f;
+        [SerializeField] private float ambientOcclusionDarkness = 0.5f;
+        [Tooltip("How far the shading reaches out from corners and contact points. 0 keeps the baked size.")]
+        [Range(0f, 4f)]
+        [SerializeField] private float ambientOcclusionSpread = 0f;
 
         [Header("Auto cycle (Play mode only)")]
         [Tooltip("Advance the time by itself. Leave it off when a game clock calls SetTime.")]
@@ -239,6 +242,7 @@ namespace ShaderFactory.CozyShaders
             SetShaderGlobals(look, sunDirection, moonDirection, daylight);
             Shader.SetGlobalFloat(SkyShaderProperties.TimeOfDay, timeOfDay);
             Shader.SetGlobalFloat(SkyShaderProperties.AmbientOcclusionDarkness, ambientOcclusionDarkness);
+            Shader.SetGlobalFloat(SkyShaderProperties.AmbientOcclusionSpread, ambientOcclusionSpread);
             UpdateEvents(sunHeight);
         }
 
