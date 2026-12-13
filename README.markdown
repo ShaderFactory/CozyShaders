@@ -58,3 +58,15 @@ Here is a list with brief descriptions of the shaders.
 | Water Shader              | Included           | Stylized water surface                                                   |
 | Triplanar Shader          | Included           | Triplanar mapping without UVs, handy for prototyping grids               |
 | Cozy Skin Shader          | Work in Progress   | Surface shader with fleshy look and support for freckles layers and more |
+
+## Roadmap
+
+- **Replace the bundled Cyanilux Custom Lighting with our own graphs and code.** It was copied in from
+  GitHub because Unity packages cannot depend on Git packages. These Cozy graphs still use its sub-graphs:
+  - `CozyLitBehaviour` (and the numbered copies): Main Light Diffuse, Main Light Shadows, Main Light
+    Specular Highlights, Mix Fog, Sample Shadowmask.
+  - `CozySurfaceComposite`: Additional Lights.
+  - `MasterLitSubGraph`, `MasterShader`, `MasterShader_WithBakedLighting`, `MasterShader_Terrain`: Main Light,
+    Main Light Diffuse, Main Light Shadows, Main Light Specular Highlights, Mix Fog, Ambient SampleSH.
+
+  Once nothing references it, remove `Sources/Cyanliux Custom Lighting - Self Contained`.
