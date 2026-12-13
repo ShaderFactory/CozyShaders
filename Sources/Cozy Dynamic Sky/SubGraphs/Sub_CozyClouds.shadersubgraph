@@ -49,12 +49,8 @@
                              "m_Id":  "4e5bedf1450243ea8b75e9f25de0c95d"
                          }
                      ],
-    "m_Keywords":  [
-
-                   ],
-    "m_Dropdowns":  [
-
-                    ],
+    "m_Keywords":  [],
+    "m_Dropdowns":  [],
     "m_CategoryData":  [
                            {
                                "m_Id":  "dbfb5745412b4586a0b59782dce86537"
@@ -116,9 +112,7 @@
                         "m_Id":  "558de96024fb4105b98d0f3a1835501b"
                     }
                 ],
-    "m_GroupDatas":  [
-
-                     ],
+    "m_GroupDatas":  [],
     "m_StickyNoteDatas":  [
                               {
                                   "m_Id":  "3ca01b16c264412389fbf6868efd687b"
@@ -383,18 +377,14 @@
                                                "x":  0,
                                                "y":  0
                                            },
-                            "m_Blocks":  [
-
-                                         ]
+                            "m_Blocks":  []
                         },
     "m_FragmentContext":  {
                               "m_Position":  {
                                                  "x":  0,
                                                  "y":  0
                                              },
-                              "m_Blocks":  [
-
-                                           ]
+                              "m_Blocks":  []
                           },
     "m_PreviewData":  {
                           "serializedMesh":  {
@@ -409,12 +399,8 @@
     "m_OutputNode":  {
                          "m_Id":  "558de96024fb4105b98d0f3a1835501b"
                      },
-    "m_SubDatas":  [
-
-                   ],
-    "m_ActiveTargets":  [
-
-                        ]
+    "m_SubDatas":  [],
+    "m_ActiveTargets":  []
 }
 
 {
@@ -441,9 +427,7 @@
     "hlslDeclarationOverride":  0,
     "m_Hidden":  false,
     "m_PerRendererData":  false,
-    "m_customAttributes":  [
-
-                           ],
+    "m_customAttributes":  [],
     "m_Value":  {
                     "x":  0,
                     "y":  1,
@@ -475,17 +459,13 @@
                         "m_Id":  "0d530a9569f6488f856f0131eec27b43"
                     }
                 ],
-    "synonyms":  [
-
-                 ],
+    "synonyms":  [],
     "m_Precision":  0,
     "m_PreviewExpanded":  false,
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        },
     "m_Property":  {
                        "m_Id":  "1b103384473548c88ca7de08bf24b973"
@@ -512,9 +492,7 @@
                            "y":  0,
                            "z":  0
                        },
-    "m_Labels":  [
-
-                 ]
+    "m_Labels":  []
 }
 
 {
@@ -537,9 +515,7 @@
                            "y":  0,
                            "z":  0
                        },
-    "m_Labels":  [
-
-                 ]
+    "m_Labels":  []
 }
 
 {
@@ -566,9 +542,7 @@
     "hlslDeclarationOverride":  0,
     "m_Hidden":  false,
     "m_PerRendererData":  false,
-    "m_customAttributes":  [
-
-                           ],
+    "m_customAttributes":  [],
     "m_Value":  {
                     "x":  0,
                     "y":  1,
@@ -600,17 +574,13 @@
                         "m_Id":  "437ad9083f5745a49f289858d37272f0"
                     }
                 ],
-    "synonyms":  [
-
-                 ],
+    "synonyms":  [],
     "m_Precision":  0,
     "m_PreviewExpanded":  false,
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        },
     "m_Property":  {
                        "m_Id":  "789214de8ac349619110b02cacf7a11f"
@@ -637,9 +607,7 @@
                            "y":  0,
                            "z":  0
                        },
-    "m_Labels":  [
-
-                 ]
+    "m_Labels":  []
 }
 
 {
@@ -662,9 +630,7 @@
                            "y":  0,
                            "z":  0
                        },
-    "m_Labels":  [
-
-                 ]
+    "m_Labels":  []
 }
 
 {
@@ -691,9 +657,7 @@
     "hlslDeclarationOverride":  0,
     "m_Hidden":  false,
     "m_PerRendererData":  false,
-    "m_customAttributes":  [
-
-                           ],
+    "m_customAttributes":  [],
     "m_Value":  {
                     "x":  1,
                     "y":  1,
@@ -725,17 +689,13 @@
                         "m_Id":  "bb29b6223d01453bb05b4fc1da93b29d"
                     }
                 ],
-    "synonyms":  [
-
-                 ],
+    "synonyms":  [],
     "m_Precision":  0,
     "m_PreviewExpanded":  false,
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        },
     "m_Property":  {
                        "m_Id":  "3512fae4da9d4564bcae986cd693748e"
@@ -762,9 +722,7 @@
                            "y":  0,
                            "z":  0
                        },
-    "m_Labels":  [
-
-                 ]
+    "m_Labels":  []
 }
 
 {
@@ -787,9 +745,7 @@
                            "y":  0,
                            "z":  0
                        },
-    "m_Labels":  [
-
-                 ]
+    "m_Labels":  []
 }
 
 {
@@ -816,9 +772,7 @@
     "hlslDeclarationOverride":  0,
     "m_Hidden":  false,
     "m_PerRendererData":  false,
-    "m_customAttributes":  [
-
-                           ],
+    "m_customAttributes":  [],
     "m_Value":  {
                     "x":  0.45,
                     "y":  0.65,
@@ -850,17 +804,13 @@
                         "m_Id":  "a2e9fd7c7b9c470a8f5416f9648d4a8b"
                     }
                 ],
-    "synonyms":  [
-
-                 ],
+    "synonyms":  [],
     "m_Precision":  0,
     "m_PreviewExpanded":  false,
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        },
     "m_Property":  {
                        "m_Id":  "5a3bdef8cca34076aa3597d27f53b62f"
@@ -887,9 +837,7 @@
                            "y":  0,
                            "z":  0
                        },
-    "m_Labels":  [
-
-                 ]
+    "m_Labels":  []
 }
 
 {
@@ -912,9 +860,7 @@
                            "y":  0,
                            "z":  0
                        },
-    "m_Labels":  [
-
-                 ]
+    "m_Labels":  []
 }
 
 {
@@ -941,9 +887,7 @@
     "hlslDeclarationOverride":  0,
     "m_Hidden":  false,
     "m_PerRendererData":  false,
-    "m_customAttributes":  [
-
-                           ],
+    "m_customAttributes":  [],
     "m_Value":  {
                     "x":  0.8,
                     "y":  0.85,
@@ -975,17 +919,13 @@
                         "m_Id":  "1d7c2cf40f9547be8d08b31af0e20f11"
                     }
                 ],
-    "synonyms":  [
-
-                 ],
+    "synonyms":  [],
     "m_Precision":  0,
     "m_PreviewExpanded":  false,
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        },
     "m_Property":  {
                        "m_Id":  "af26af68a91f4f268e9872bee8cb77f6"
@@ -1012,9 +952,7 @@
                            "y":  0,
                            "z":  0
                        },
-    "m_Labels":  [
-
-                 ]
+    "m_Labels":  []
 }
 
 {
@@ -1037,9 +975,7 @@
                            "y":  0,
                            "z":  0
                        },
-    "m_Labels":  [
-
-                 ]
+    "m_Labels":  []
 }
 
 {
@@ -1066,9 +1002,7 @@
     "hlslDeclarationOverride":  0,
     "m_Hidden":  false,
     "m_PerRendererData":  false,
-    "m_customAttributes":  [
-
-                           ],
+    "m_customAttributes":  [],
     "m_Value":  8,
     "m_FloatType":  0,
     "m_LiteralFloatMode":  false,
@@ -1111,17 +1045,13 @@
                         "m_Id":  "e1ce641260654507b2da3b3d96b56f61"
                     }
                 ],
-    "synonyms":  [
-
-                 ],
+    "synonyms":  [],
     "m_Precision":  0,
     "m_PreviewExpanded":  false,
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        },
     "m_Property":  {
                        "m_Id":  "f86d9fcf02f8449b8703a70373beb944"
@@ -1140,9 +1070,7 @@
     "m_StageCapability":  3,
     "m_Value":  0,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -1158,9 +1086,7 @@
     "m_StageCapability":  3,
     "m_Value":  8,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -1188,9 +1114,7 @@
     "hlslDeclarationOverride":  0,
     "m_Hidden":  false,
     "m_PerRendererData":  false,
-    "m_customAttributes":  [
-
-                           ],
+    "m_customAttributes":  [],
     "m_Value":  0.5,
     "m_FloatType":  0,
     "m_LiteralFloatMode":  false,
@@ -1233,17 +1157,13 @@
                         "m_Id":  "bf77daca61f345cbbb98da26b704facc"
                     }
                 ],
-    "synonyms":  [
-
-                 ],
+    "synonyms":  [],
     "m_Precision":  0,
     "m_PreviewExpanded":  false,
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        },
     "m_Property":  {
                        "m_Id":  "077c821eb4b74e33a9aa49230c1250e2"
@@ -1262,9 +1182,7 @@
     "m_StageCapability":  3,
     "m_Value":  0,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -1280,9 +1198,7 @@
     "m_StageCapability":  3,
     "m_Value":  0.5,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -1310,9 +1226,7 @@
     "hlslDeclarationOverride":  0,
     "m_Hidden":  false,
     "m_PerRendererData":  false,
-    "m_customAttributes":  [
-
-                           ],
+    "m_customAttributes":  [],
     "m_Value":  1,
     "m_FloatType":  0,
     "m_LiteralFloatMode":  false,
@@ -1355,17 +1269,13 @@
                         "m_Id":  "2afad9b0ce9246b89e2da43e09181715"
                     }
                 ],
-    "synonyms":  [
-
-                 ],
+    "synonyms":  [],
     "m_Precision":  0,
     "m_PreviewExpanded":  false,
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        },
     "m_Property":  {
                        "m_Id":  "7f5fc71a59b645539503f1b427d2e142"
@@ -1384,9 +1294,7 @@
     "m_StageCapability":  3,
     "m_Value":  0,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -1402,9 +1310,7 @@
     "m_StageCapability":  3,
     "m_Value":  1,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -1432,9 +1338,7 @@
     "hlslDeclarationOverride":  0,
     "m_Hidden":  false,
     "m_PerRendererData":  false,
-    "m_customAttributes":  [
-
-                           ],
+    "m_customAttributes":  [],
     "m_Value":  1,
     "m_FloatType":  0,
     "m_LiteralFloatMode":  false,
@@ -1477,17 +1381,13 @@
                         "m_Id":  "16c1630e5a5e4bddb04f43713ca23d0a"
                     }
                 ],
-    "synonyms":  [
-
-                 ],
+    "synonyms":  [],
     "m_Precision":  0,
     "m_PreviewExpanded":  false,
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        },
     "m_Property":  {
                        "m_Id":  "269258fe4791412eae1e4ee7305b8a1b"
@@ -1506,9 +1406,7 @@
     "m_StageCapability":  3,
     "m_Value":  0,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -1524,9 +1422,7 @@
     "m_StageCapability":  3,
     "m_Value":  1,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -1554,9 +1450,7 @@
     "hlslDeclarationOverride":  0,
     "m_Hidden":  false,
     "m_PerRendererData":  false,
-    "m_customAttributes":  [
-
-                           ],
+    "m_customAttributes":  [],
     "m_Value":  1,
     "m_FloatType":  0,
     "m_LiteralFloatMode":  false,
@@ -1599,17 +1493,13 @@
                         "m_Id":  "5a69796738564e8babc7a99ff0290c18"
                     }
                 ],
-    "synonyms":  [
-
-                 ],
+    "synonyms":  [],
     "m_Precision":  0,
     "m_PreviewExpanded":  false,
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        },
     "m_Property":  {
                        "m_Id":  "15235e4e32604702977e072236766d41"
@@ -1628,9 +1518,7 @@
     "m_StageCapability":  3,
     "m_Value":  0,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -1646,9 +1534,7 @@
     "m_StageCapability":  3,
     "m_Value":  1,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -1676,9 +1562,7 @@
     "hlslDeclarationOverride":  0,
     "m_Hidden":  false,
     "m_PerRendererData":  false,
-    "m_customAttributes":  [
-
-                           ],
+    "m_customAttributes":  [],
     "m_Value":  1.5,
     "m_FloatType":  0,
     "m_LiteralFloatMode":  false,
@@ -1721,17 +1605,13 @@
                         "m_Id":  "920d8a30254443e99434d94be3bf60e9"
                     }
                 ],
-    "synonyms":  [
-
-                 ],
+    "synonyms":  [],
     "m_Precision":  0,
     "m_PreviewExpanded":  false,
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        },
     "m_Property":  {
                        "m_Id":  "64cea965695a4c0a88a65731d15feb07"
@@ -1750,9 +1630,7 @@
     "m_StageCapability":  3,
     "m_Value":  0,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -1768,9 +1646,7 @@
     "m_StageCapability":  3,
     "m_Value":  1.5,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -1798,9 +1674,7 @@
     "hlslDeclarationOverride":  0,
     "m_Hidden":  false,
     "m_PerRendererData":  false,
-    "m_customAttributes":  [
-
-                           ],
+    "m_customAttributes":  [],
     "m_Value":  0.05,
     "m_FloatType":  0,
     "m_LiteralFloatMode":  false,
@@ -1843,17 +1717,13 @@
                         "m_Id":  "9185856a6e7e4f1196f27c6e6ab4d0a9"
                     }
                 ],
-    "synonyms":  [
-
-                 ],
+    "synonyms":  [],
     "m_Precision":  0,
     "m_PreviewExpanded":  false,
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        },
     "m_Property":  {
                        "m_Id":  "92e692c95a554462aa95691413f2fc3f"
@@ -1872,9 +1742,7 @@
     "m_StageCapability":  3,
     "m_Value":  0,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -1890,9 +1758,7 @@
     "m_StageCapability":  3,
     "m_Value":  0.05,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -1920,9 +1786,7 @@
     "hlslDeclarationOverride":  0,
     "m_Hidden":  false,
     "m_PerRendererData":  false,
-    "m_customAttributes":  [
-
-                           ],
+    "m_customAttributes":  [],
     "m_Value":  1,
     "m_FloatType":  0,
     "m_LiteralFloatMode":  false,
@@ -1965,17 +1829,13 @@
                         "m_Id":  "a84480646e4c4796b0ea71e50be6829e"
                     }
                 ],
-    "synonyms":  [
-
-                 ],
+    "synonyms":  [],
     "m_Precision":  0,
     "m_PreviewExpanded":  false,
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        },
     "m_Property":  {
                        "m_Id":  "c30d4021f0834d7b86860d8929979f1b"
@@ -1994,9 +1854,7 @@
     "m_StageCapability":  3,
     "m_Value":  0,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -2012,9 +1870,7 @@
     "m_StageCapability":  3,
     "m_Value":  1,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -2042,9 +1898,7 @@
     "hlslDeclarationOverride":  0,
     "m_Hidden":  false,
     "m_PerRendererData":  false,
-    "m_customAttributes":  [
-
-                           ],
+    "m_customAttributes":  [],
     "m_Value":  1,
     "m_FloatType":  0,
     "m_LiteralFloatMode":  false,
@@ -2087,17 +1941,13 @@
                         "m_Id":  "94f0cb056896415bae24d9186f89f4b5"
                     }
                 ],
-    "synonyms":  [
-
-                 ],
+    "synonyms":  [],
     "m_Precision":  0,
     "m_PreviewExpanded":  false,
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        },
     "m_Property":  {
                        "m_Id":  "924a663597c74a22afd39ea9c8dace32"
@@ -2116,9 +1966,7 @@
     "m_StageCapability":  3,
     "m_Value":  0,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -2134,9 +1982,7 @@
     "m_StageCapability":  3,
     "m_Value":  1,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -2164,9 +2010,7 @@
     "hlslDeclarationOverride":  0,
     "m_Hidden":  false,
     "m_PerRendererData":  false,
-    "m_customAttributes":  [
-
-                           ],
+    "m_customAttributes":  [],
     "m_Value":  1,
     "m_FloatType":  0,
     "m_LiteralFloatMode":  false,
@@ -2209,17 +2053,13 @@
                         "m_Id":  "1926b3b069864944904a4b554bb5b9a3"
                     }
                 ],
-    "synonyms":  [
-
-                 ],
+    "synonyms":  [],
     "m_Precision":  0,
     "m_PreviewExpanded":  false,
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        },
     "m_Property":  {
                        "m_Id":  "4e5bedf1450243ea8b75e9f25de0c95d"
@@ -2238,9 +2078,7 @@
     "m_StageCapability":  3,
     "m_Value":  0,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -2256,9 +2094,7 @@
     "m_StageCapability":  3,
     "m_Value":  1,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -2274,9 +2110,7 @@
     "m_StageCapability":  3,
     "m_Value":  0,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -2292,9 +2126,7 @@
     "m_StageCapability":  3,
     "m_Value":  0,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -2310,9 +2142,7 @@
     "m_StageCapability":  3,
     "m_Value":  0,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -2328,9 +2158,7 @@
     "m_StageCapability":  3,
     "m_Value":  0,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -2346,9 +2174,7 @@
     "m_StageCapability":  3,
     "m_Value":  0,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -2387,17 +2213,13 @@
                         "m_Id":  "3ae2191b7ab64c788112774658ec793e"
                     }
                 ],
-    "synonyms":  [
-
-                 ],
+    "synonyms":  [],
     "m_Precision":  0,
     "m_PreviewExpanded":  false,
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        }
 }
 
@@ -2413,9 +2235,7 @@
     "m_StageCapability":  3,
     "m_Value":  0,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -2439,9 +2259,7 @@
                            "y":  0,
                            "z":  0
                        },
-    "m_Labels":  [
-
-                 ]
+    "m_Labels":  []
 }
 
 {
@@ -2456,9 +2274,7 @@
     "m_StageCapability":  3,
     "m_Value":  0,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -2545,9 +2361,7 @@
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        },
     "m_SourceType":  0,
     "m_FunctionName":  "CozyClouds",
@@ -2576,9 +2390,7 @@
                            "y":  0,
                            "z":  0
                        },
-    "m_Labels":  [
-
-                 ]
+    "m_Labels":  []
 }
 
 {
@@ -2593,9 +2405,7 @@
     "m_StageCapability":  3,
     "m_Value":  0,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -2625,17 +2435,13 @@
                         "m_Id":  "846f547b6c8148b6b6549083d0acbe26"
                     }
                 ],
-    "synonyms":  [
-
-                 ],
+    "synonyms":  [],
     "m_Precision":  0,
     "m_PreviewExpanded":  true,
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        },
     "IsFirstSlotValid":  true
 }

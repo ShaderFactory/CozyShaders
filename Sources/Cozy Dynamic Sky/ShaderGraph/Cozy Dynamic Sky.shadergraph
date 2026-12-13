@@ -3370,9 +3370,7 @@
     "hlslDeclarationOverride":  1,
     "m_Hidden":  false,
     "m_PerRendererData":  false,
-    "m_customAttributes":  [
-
-                           ],
+    "m_customAttributes":  [],
     "m_Value":  1.5,
     "m_FloatType":  0,
     "m_LiteralFloatMode":  false,
@@ -8824,8 +8822,6 @@
     "m_LiteralMode": false
 }
 
-
-
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.GroupData",
@@ -8881,9 +8877,7 @@
     "hlslDeclarationOverride":  1,
     "m_Hidden":  false,
     "m_PerRendererData":  false,
-    "m_customAttributes":  [
-
-                           ],
+    "m_customAttributes":  [],
     "m_Value":  8,
     "m_FloatType":  1,
     "m_LiteralFloatMode":  false,
@@ -8927,9 +8921,7 @@
     "hlslDeclarationOverride":  1,
     "m_Hidden":  false,
     "m_PerRendererData":  false,
-    "m_customAttributes":  [
-
-                           ],
+    "m_customAttributes":  [],
     "m_Value":  1,
     "m_FloatType":  1,
     "m_LiteralFloatMode":  false,
@@ -8973,9 +8965,7 @@
     "hlslDeclarationOverride":  1,
     "m_Hidden":  false,
     "m_PerRendererData":  false,
-    "m_customAttributes":  [
-
-                           ],
+    "m_customAttributes":  [],
     "m_Value":  1,
     "m_FloatType":  1,
     "m_LiteralFloatMode":  false,
@@ -9019,9 +9009,7 @@
     "hlslDeclarationOverride":  1,
     "m_Hidden":  false,
     "m_PerRendererData":  false,
-    "m_customAttributes":  [
-
-                           ],
+    "m_customAttributes":  [],
     "m_Value":  0.05,
     "m_FloatType":  1,
     "m_LiteralFloatMode":  false,
@@ -9065,9 +9053,7 @@
     "hlslDeclarationOverride":  1,
     "m_Hidden":  false,
     "m_PerRendererData":  false,
-    "m_customAttributes":  [
-
-                           ],
+    "m_customAttributes":  [],
     "m_Value":  {
                     "r":  1,
                     "g":  0.95,
@@ -9120,9 +9106,7 @@
                            "y":  0,
                            "z":  0
                        },
-    "m_Labels":  [
-
-                 ]
+    "m_Labels":  []
 }
 
 {
@@ -9145,9 +9129,7 @@
                            "y":  0,
                            "z":  0
                        },
-    "m_Labels":  [
-
-                 ]
+    "m_Labels":  []
 }
 
 {
@@ -9170,9 +9152,7 @@
                            "y":  0,
                            "z":  0
                        },
-    "m_Labels":  [
-
-                 ]
+    "m_Labels":  []
 }
 
 {
@@ -9195,9 +9175,7 @@
                            "y":  0,
                            "z":  0
                        },
-    "m_Labels":  [
-
-                 ]
+    "m_Labels":  []
 }
 
 {
@@ -9220,9 +9198,7 @@
                            "y":  0,
                            "z":  0
                        },
-    "m_Labels":  [
-
-                 ]
+    "m_Labels":  []
 }
 
 {
@@ -9237,9 +9213,7 @@
     "m_StageCapability":  3,
     "m_Value":  8,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -9255,9 +9229,7 @@
     "m_StageCapability":  3,
     "m_Value":  0.5,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -9273,9 +9245,7 @@
     "m_StageCapability":  3,
     "m_Value":  1,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -9291,9 +9261,7 @@
     "m_StageCapability":  3,
     "m_Value":  1,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -9309,9 +9277,7 @@
     "m_StageCapability":  3,
     "m_Value":  1,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -9327,9 +9293,7 @@
     "m_StageCapability":  3,
     "m_Value":  1.5,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -9345,9 +9309,7 @@
     "m_StageCapability":  3,
     "m_Value":  0.05,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -9363,9 +9325,7 @@
     "m_StageCapability":  3,
     "m_Value":  1,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -9381,9 +9341,7 @@
     "m_StageCapability":  3,
     "m_Value":  1,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -9399,9 +9357,7 @@
     "m_StageCapability":  3,
     "m_Value":  1,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -9425,9 +9381,7 @@
                            "y":  0,
                            "z":  0
                        },
-    "m_Labels":  [
-
-                 ]
+    "m_Labels":  []
 }
 
 {
@@ -9442,9 +9396,7 @@
     "m_StageCapability":  3,
     "m_Value":  0,
     "m_DefaultValue":  0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -9519,17 +9471,13 @@
                         "m_Id":  "22076839739441fc85e212b5ff501af0"
                     }
                 ],
-    "synonyms":  [
-
-                 ],
+    "synonyms":  [],
     "m_Precision":  0,
     "m_PreviewExpanded":  true,
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        },
     "m_SerializedSubGraph":  "{\"subGraph\":{\"fileID\":-5475051401550479605,\"guid\":\"1910dd01e27e4e57aec261f04bdc7d6b\",\"type\":3}}",
     "m_PropertyGuids":  [
@@ -9566,12 +9514,8 @@
                           1013,
                           1014
                       ],
-    "m_Dropdowns":  [
-
-                    ],
-    "m_DropdownSelectedEntries":  [
-
-                                  ]
+    "m_Dropdowns":  [],
+    "m_DropdownSelectedEntries":  []
 }
 
 {
@@ -9594,9 +9538,7 @@
                            "y":  0.0,
                            "z":  0.0
                        },
-    "m_Labels":  [
-
-                 ]
+    "m_Labels":  []
 }
 
 {
@@ -9622,17 +9564,13 @@
                         "m_Id":  "8288404b02e242d3921c735315a7ffff"
                     }
                 ],
-    "synonyms":  [
-
-                 ],
+    "synonyms":  [],
     "m_Precision":  0,
     "m_PreviewExpanded":  true,
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        },
     "m_Property":  {
                        "m_Id":  "d3cf74a97f934c37bf90cad3a5d2f27d"
@@ -9661,9 +9599,7 @@
                            "z":  0.0,
                            "w":  0.0
                        },
-    "m_Labels":  [
-
-                 ]
+    "m_Labels":  []
 }
 
 {
@@ -9689,17 +9625,13 @@
                         "m_Id":  "cbc2b37fcacc486690cb515ba5b7a856"
                     }
                 ],
-    "synonyms":  [
-
-                 ],
+    "synonyms":  [],
     "m_Precision":  0,
     "m_PreviewExpanded":  true,
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        },
     "m_Property":  {
                        "m_Id":  "35bfdb2dbe0c4b0da6ed0e414b9c57e7"
@@ -9728,9 +9660,7 @@
                            "z":  0.0,
                            "w":  0.0
                        },
-    "m_Labels":  [
-
-                 ]
+    "m_Labels":  []
 }
 
 {
@@ -9756,17 +9686,13 @@
                         "m_Id":  "5f458a3c708c4f89af3894564d96113a"
                     }
                 ],
-    "synonyms":  [
-
-                 ],
+    "synonyms":  [],
     "m_Precision":  0,
     "m_PreviewExpanded":  true,
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        },
     "m_Property":  {
                        "m_Id":  "ed0e9200929d4720832ef85a0ada129b"
@@ -9795,9 +9721,7 @@
                            "z":  0.0,
                            "w":  0.0
                        },
-    "m_Labels":  [
-
-                 ]
+    "m_Labels":  []
 }
 
 {
@@ -9823,17 +9747,13 @@
                         "m_Id":  "d71d1f0dd82d41c5ade2516276184f2d"
                     }
                 ],
-    "synonyms":  [
-
-                 ],
+    "synonyms":  [],
     "m_Precision":  0,
     "m_PreviewExpanded":  true,
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        },
     "m_Property":  {
                        "m_Id":  "dcbbde1dd56147d0b5f3de3fd02039b2"
@@ -9852,9 +9772,7 @@
     "m_StageCapability":  3,
     "m_Value":  0.0,
     "m_DefaultValue":  0.0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -9881,17 +9799,13 @@
                         "m_Id":  "ba86bc30ee8e4168a174dc463a62d39e"
                     }
                 ],
-    "synonyms":  [
-
-                 ],
+    "synonyms":  [],
     "m_Precision":  0,
     "m_PreviewExpanded":  true,
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        },
     "m_Property":  {
                        "m_Id":  "7595036bd74c41738d7eaf67bef3ffb0"
@@ -9910,9 +9824,7 @@
     "m_StageCapability":  3,
     "m_Value":  0.0,
     "m_DefaultValue":  0.0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -9939,17 +9851,13 @@
                         "m_Id":  "1c24c3cb432642379837397d98941754"
                     }
                 ],
-    "synonyms":  [
-
-                 ],
+    "synonyms":  [],
     "m_Precision":  0,
     "m_PreviewExpanded":  true,
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        },
     "m_Property":  {
                        "m_Id":  "109c6bc94a9a4cd98588dabda5e7879a"
@@ -9968,9 +9876,7 @@
     "m_StageCapability":  3,
     "m_Value":  0.0,
     "m_DefaultValue":  0.0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -9997,17 +9903,13 @@
                         "m_Id":  "4e1a91277ca34207b9a7f3c8bda29f32"
                     }
                 ],
-    "synonyms":  [
-
-                 ],
+    "synonyms":  [],
     "m_Precision":  0,
     "m_PreviewExpanded":  true,
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        },
     "m_Property":  {
                        "m_Id":  "b56d8de92f074ade914215cb92856a28"
@@ -10026,9 +9928,7 @@
     "m_StageCapability":  3,
     "m_Value":  0.0,
     "m_DefaultValue":  0.0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -10055,17 +9955,13 @@
                         "m_Id":  "a7ed8b3a6d9f4c17b201f371678752ea"
                     }
                 ],
-    "synonyms":  [
-
-                 ],
+    "synonyms":  [],
     "m_Precision":  0,
     "m_PreviewExpanded":  true,
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        },
     "m_Property":  {
                        "m_Id":  "e11f3fe1492f4064b0f35a7f939f46af"
@@ -10084,9 +9980,7 @@
     "m_StageCapability":  3,
     "m_Value":  0.0,
     "m_DefaultValue":  0.0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -10113,17 +10007,13 @@
                         "m_Id":  "f68f3bf758314682ac0075f35180386d"
                     }
                 ],
-    "synonyms":  [
-
-                 ],
+    "synonyms":  [],
     "m_Precision":  0,
     "m_PreviewExpanded":  true,
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        },
     "m_Property":  {
                        "m_Id":  "e8ebae9c284a4ecfb5bd167f5b71465a"
@@ -10142,9 +10032,7 @@
     "m_StageCapability":  3,
     "m_Value":  0.0,
     "m_DefaultValue":  0.0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -10171,17 +10059,13 @@
                         "m_Id":  "c91c34bf8c3f4c81ac72887ea8bfd9e4"
                     }
                 ],
-    "synonyms":  [
-
-                 ],
+    "synonyms":  [],
     "m_Precision":  0,
     "m_PreviewExpanded":  true,
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        },
     "m_Property":  {
                        "m_Id":  "308c578d426c4605bfac24e256c6595a"
@@ -10200,9 +10084,7 @@
     "m_StageCapability":  3,
     "m_Value":  0.0,
     "m_DefaultValue":  0.0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -10229,17 +10111,13 @@
                         "m_Id":  "9c513b22f12f4f3ab4800952d6b890ad"
                     }
                 ],
-    "synonyms":  [
-
-                 ],
+    "synonyms":  [],
     "m_Precision":  0,
     "m_PreviewExpanded":  true,
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        },
     "m_Property":  {
                        "m_Id":  "65b06bd3ec2e458d93ffbf47cbd40f66"
@@ -10258,9 +10136,7 @@
     "m_StageCapability":  3,
     "m_Value":  0.0,
     "m_DefaultValue":  0.0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -10287,17 +10163,13 @@
                         "m_Id":  "1a5ef9bfed5041aaad6126c650088045"
                     }
                 ],
-    "synonyms":  [
-
-                 ],
+    "synonyms":  [],
     "m_Precision":  0,
     "m_PreviewExpanded":  true,
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        },
     "m_Property":  {
                        "m_Id":  "a14ec8954d954501818cf53d7bcdf9c7"
@@ -10316,9 +10188,7 @@
     "m_StageCapability":  3,
     "m_Value":  0.0,
     "m_DefaultValue":  0.0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -10345,17 +10215,13 @@
                         "m_Id":  "a1f45e84ac0f4ff3a6b6201ba26dd099"
                     }
                 ],
-    "synonyms":  [
-
-                 ],
+    "synonyms":  [],
     "m_Precision":  0,
     "m_PreviewExpanded":  true,
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        },
     "m_Property":  {
                        "m_Id":  "7e3bf0d9df7f4b88b53a18789592cdf1"
@@ -10374,9 +10240,7 @@
     "m_StageCapability":  3,
     "m_Value":  0.0,
     "m_DefaultValue":  0.0,
-    "m_Labels":  [
-
-                 ],
+    "m_Labels":  [],
     "m_LiteralMode":  false
 }
 
@@ -10403,17 +10267,13 @@
                         "m_Id":  "40213ecb42e84a91809ab7b9afe9f5b2"
                     }
                 ],
-    "synonyms":  [
-
-                 ],
+    "synonyms":  [],
     "m_Precision":  0,
     "m_PreviewExpanded":  true,
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        },
     "m_Property":  {
                        "m_Id":  "15e5be5a44d74c36ab32ebe7257c2a54"
@@ -10506,9 +10366,7 @@
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        }
 }
 
@@ -10695,9 +10553,7 @@
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        }
 }
 
@@ -10815,9 +10671,7 @@
     "m_DismissedVersion":  0,
     "m_PreviewMode":  0,
     "m_CustomColors":  {
-                           "m_SerializableColors":  [
-
-                                                    ]
+                           "m_SerializableColors":  []
                        }
 }
 

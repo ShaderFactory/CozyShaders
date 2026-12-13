@@ -3,6 +3,13 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.10.1] - 2026-12-13
+
+### Fixed
+- The Cozy Dynamic Sky graph (and `Sub_CozyClouds`) failed to import with "JSON parse error: Invalid value"
+  after git checked them out with Windows line endings: empty lists were written with a blank line inside,
+  which Shader Graph reads as the end of an object. The files no longer have blank lines inside objects.
+
 ## [0.10.0] - 2026-12-13
 
 ### Added
