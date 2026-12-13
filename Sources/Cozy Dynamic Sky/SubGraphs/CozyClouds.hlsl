@@ -55,6 +55,17 @@ float CozyCloudsShape(float2 uv, float2 wind, float threshold, float sharpness)
     return saturate((density - threshold) * sharpness);
 }
 
+// The clouds sit on shells around a small planet (radius in the same units as Height), so they curve down
+// to the horizon instead of stretching to infinity like a flat ceiling. Returns how far the view ray travels,
+// from the ground, to reach the shell at this altitude.
+#define COZY_CLOUDS_PLANET_RADIUS 25.0
+float CozyCloudsShellDistance(float viewHeight, float altitude)
+{
+    float r = COZY_CLOUDS_PLANET_RADIUS;
+    float b = r * viewHeight;
+    return -b + sqrt(b * b + 2.0 * r * altitude + altitude * altitude);
+}
+
 // Henyey-Greenstein phase, scaled so it is about 3 looking straight at the sun (g = 0.7) and close to 0 looking
 // away from it. This is what makes thin cloud edges glow when the sun is behind them.
 float CozyCloudsForwardScatter(float cosAngle, float g)
@@ -67,18 +78,20 @@ float CozyCloudsForwardScatter(float cosAngle, float g)
 // SunDirection: the direction the sunlight travels in (_CozySunDirection), so it points down at noon.
 // Layers: how many slices (1 to 32). Coverage: how much of the sky is cloudy (0..1).
 // Thickness: how far apart the slices are, so how tall the clouds look. Contrast: how sharp the edges are.
-// Speed: drift speed. Scale: size of the cloud pattern (bigger = smaller clouds).
+// Speed: drift speed. Height: how high the clouds float; higher clouds look smaller overhead and pack
+// closer together toward the horizon. Frequency: how many clouds fit in the same patch of sky (bigger =
+// smaller, busier clouds).
 // Opacity: overall strength (0 hides the clouds). SilverLining: glow of thin edges when the sun is behind.
 // Color is premultiplied by Alpha: final = sky * (1 - Alpha) + Color.
 void CozyClouds_float(float3 ViewDir, float3 SunDirection, float3 SunColor, float3 ZenithColor, float3 HorizonColor,
-    float Layers, float Coverage, float Thickness, float Contrast, float Speed, float Scale, float Opacity,
+    float Layers, float Coverage, float Thickness, float Contrast, float Speed, float Height, float Frequency, float Opacity,
     float SilverLining, float Time, out float3 Color, out float Alpha)
 {
     Color = 0.0;
     Alpha = 0.0;
 
     float3 direction = normalize(ViewDir);
-    // Clouds fade out toward the horizon, where the projection stretches to infinity.
+    // Clouds fade out toward the horizon, where they get too small and dense to read.
     float horizonFade = saturate(direction.y * 6.0);
     if (horizonFade <= 0.0 || Opacity <= 0.0)
     {
@@ -86,7 +99,6 @@ void CozyClouds_float(float3 ViewDir, float3 SunDirection, float3 SunColor, floa
     }
 
     int layerCount = clamp((int)round(Layers), 1, COZY_CLOUDS_MAX_LAYERS);
-    float2 ceilingUV = direction.xz / max(direction.y, 0.05);
     float2 wind = float2(1.0, 0.35) * Time * Speed * 0.01;
 
     // The Sky Controller sends the direction the sunlight travels in; the clouds need the way to the sun.
@@ -118,7 +130,9 @@ void CozyClouds_float(float3 ViewDir, float3 SunDirection, float3 SunColor, floa
 
         // 0 = bottom slice, 1 = top slice.
         float height = layerCount > 1 ? layer / (float)(layerCount - 1) : 0.0;
-        float2 uv = ceilingUV * Scale * 0.1 * (1.0 + height * max(Thickness, 0.0) * 0.4);
+        // Each slice is a shell at its own altitude: the top of the stack sits Thickness * 0.5 above Height.
+        float altitude = max(Height, 0.01) + height * max(Thickness, 0.0) * 0.5;
+        float2 uv = direction.xz * CozyCloudsShellDistance(direction.y, altitude) * Frequency * 0.35;
         // Higher slices keep only the cores, so the stack is wide at the base and rounded on top.
         float sliceThreshold = threshold + height * 0.35;
         float cloud = CozyCloudsShape(uv, wind, sliceThreshold, sharpness);
@@ -148,13 +162,13 @@ void CozyClouds_float(float3 ViewDir, float3 SunDirection, float3 SunColor, floa
 }
 
 void CozyClouds_half(half3 ViewDir, half3 SunDirection, half3 SunColor, half3 ZenithColor, half3 HorizonColor,
-    half Layers, half Coverage, half Thickness, half Contrast, half Speed, half Scale, half Opacity,
+    half Layers, half Coverage, half Thickness, half Contrast, half Speed, half Height, half Frequency, half Opacity,
     half SilverLining, half Time, out half3 Color, out half Alpha)
 {
     float3 color;
     float alpha;
     CozyClouds_float(ViewDir, SunDirection, SunColor, ZenithColor, HorizonColor, Layers, Coverage, Thickness,
-        Contrast, Speed, Scale, Opacity, SilverLining, Time, color, alpha);
+        Contrast, Speed, Height, Frequency, Opacity, SilverLining, Time, color, alpha);
     Color = (half3)color;
     Alpha = (half)alpha;
 }

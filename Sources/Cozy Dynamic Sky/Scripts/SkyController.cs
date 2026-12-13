@@ -313,6 +313,8 @@ namespace ShaderFactory.CozyShaders
             Shader.SetGlobalFloat(SkyShaderProperties.CloudThickness, look.cloudThickness);
             Shader.SetGlobalFloat(SkyShaderProperties.CloudContrast, look.cloudContrast);
             Shader.SetGlobalFloat(SkyShaderProperties.CloudSpeed, look.cloudSpeed);
+            Shader.SetGlobalFloat(SkyShaderProperties.CloudHeight, look.cloudHeight);
+            Shader.SetGlobalFloat(SkyShaderProperties.CloudFrequency, look.cloudFrequency);
             Shader.SetGlobalFloat(SkyShaderProperties.CloudLayers, look.cloudLayers);
             Shader.SetGlobalFloat(SkyShaderProperties.CloudSilverLining, look.cloudSilverLining);
 

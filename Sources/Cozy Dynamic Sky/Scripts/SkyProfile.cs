@@ -56,6 +56,10 @@ namespace ShaderFactory.CozyShaders
         [Min(0f)] public float cloudContrast = 1f;
         [Tooltip("Multiplies how fast the clouds drift.")]
         public float cloudSpeed = 1f;
+        [Tooltip("How high the clouds float. Higher clouds look smaller overhead and bunch up toward the horizon.")]
+        [Min(0.01f)] public float cloudHeight = 1.5f;
+        [Tooltip("How many clouds fit in the same patch of sky. Bigger values make smaller, busier clouds.")]
+        [Min(0f)] public float cloudFrequency = 1f;
         [Tooltip("How many stacked slices make up the clouds. More look thicker and smoother but cost more.")]
         [Range(1, 32)] public int cloudLayers = 8;
         [Tooltip("How much thin cloud edges glow when the sun is behind them.")]
@@ -95,6 +99,8 @@ namespace ShaderFactory.CozyShaders
             look.cloudThickness = cloudThickness;
             look.cloudContrast = cloudContrast;
             look.cloudSpeed = cloudSpeed;
+            look.cloudHeight = cloudHeight;
+            look.cloudFrequency = cloudFrequency;
             look.cloudLayers = cloudLayers;
             look.cloudSilverLining = cloudSilverLining;
 

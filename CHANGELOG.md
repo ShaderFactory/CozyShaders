@@ -3,6 +3,18 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.9.0] - 2026-12-13
+
+### Added
+- **Cloud Height** and **Cloud Frequency** on the Sky Profile. Height sets how high the clouds float (higher
+  clouds look smaller overhead and bunch up toward the horizon); Frequency sets how many clouds fit in the
+  same patch of sky. New shader globals `_CozyCloudHeight` and `_CozyCloudFrequency`.
+
+### Changed
+- Clouds now sit on curved shells around a small planet instead of a flat ceiling, so they shrink toward the
+  horizon instead of stretching into streaks. Cloud Thickness is now the real height of the cloud stack.
+- Cloud Height is no longer a setting on the sky material; the Sky Controller sets it from the Sky Profile.
+
 ## [0.8.0] - 2026-12-13
 
 ### Added
