@@ -11,22 +11,33 @@ using UnityEngine.SceneManagement;
 namespace ShaderFactory.CozyShaders
 {
     /// <summary>
-    /// "Bake Time of Day": bakes one Adaptive Probe Volume Lighting Scenario per time of day listed on the
-    /// Sky Controller, with the sun, moon and ambient light as they are at that hour. The direct sun stays
-    /// realtime (Mixed lights in Baked Indirect mode); the probes only hold the bounced light and sky.
+    /// "Bake Ambient Occlusion": bakes only how much of the sky each point in the scene can see, with the
+    /// Sky Occlusion feature of Adaptive Probe Volumes. At runtime URP multiplies that by the live ambient
+    /// light the Sky Controller sets, so corners, tunnels and the space under roofs get darker while their
+    /// colour still follows the time of day. Nothing bounces: the sun and moon stay Realtime lights and are
+    /// not baked.
     ///
     /// Also sets up what the bake needs: Adaptive Probe Volumes on the URP asset, a global Probe Volume,
-    /// Lighting Settings, Mixed sun and moon, and a Baking Set with the scenarios.
+    /// Lighting Settings, and a Baking Set with Sky Occlusion on.
     /// </summary>
     public static class SkyLightingBaker
     {
-        // Serialized field names on UniversalRenderPipelineAsset. Its setters are internal, so the
-        // asset is changed the way its own Inspector does it.
+        // Serialized field on UniversalRenderPipelineAsset. Its setter is internal, so the asset is changed
+        // the way its own Inspector does it.
         private const string LightProbeSystemField = "m_LightProbeSystem";
-        private const string ScenariosField = "m_SupportProbeVolumeScenarios";
-        private const string ScenarioBlendingField = "m_SupportProbeVolumeScenarioBlending";
         private const int AdaptiveProbeVolumesValue = 1;
         private const int LightProbeGroupsValue = 0;
+
+        // Serialized fields on ProbeVolumeBakingSet that have no public setter.
+        private const string SkyOcclusionField = "skyOcclusion";
+        private const string DilationField = "settings.dilationSettings.enableDilation";
+        private const string ProbeSpacingField = "minDistanceBetweenProbes";
+        private const string ActiveScenarioField = "lightingScenario";
+        private const string DefaultScenario = "Default";
+
+        // Probes every half metre: fine enough for occlusion under roofs and between walls, without the
+        // memory cost of Unity's finest settings. Only used for a new Baking Set; change it in the Lighting window.
+        private const float NewBakingSetProbeSpacing = 0.5f;
 
         // Bake progress, shown by the Sky Controller Inspector.
         public static bool IsBaking => bake != null;
@@ -36,35 +47,31 @@ namespace ShaderFactory.CozyShaders
         {
             public SkyController controller;
             public ProbeVolumeBakingSet bakingSet;
-            public List<BakedLightingTime> times;
-            public int index = -1;
-            public bool waitingForBake;
+            public bool started;
+            public int attempts;
+            public double startAfter;
             public int framesToWait;
             public int initializeAttempts;
-            public float originalTime;
         }
 
         private static BakeState bake;
 
         // ---------------------------------------------------------------- Quality levels (per platform)
 
-        /// <summary> Whether a URP asset uses Adaptive Probe Volumes with scenario blending. </summary>
+        /// <summary> Whether a URP asset uses Adaptive Probe Volumes, which the baked occlusion needs. </summary>
         public static bool UsesBakedLighting(RenderPipelineAsset pipeline)
         {
             if (pipeline == null)
             {
                 return false;
             }
-            SerializedObject serialized = new SerializedObject(pipeline);
-            SerializedProperty system = serialized.FindProperty(LightProbeSystemField);
-            SerializedProperty blending = serialized.FindProperty(ScenarioBlendingField);
-            return system != null && system.intValue == AdaptiveProbeVolumesValue
-                   && blending != null && blending.boolValue;
+            SerializedProperty system = new SerializedObject(pipeline).FindProperty(LightProbeSystemField);
+            return system != null && system.intValue == AdaptiveProbeVolumesValue;
         }
 
         /// <summary>
-        /// Turns Adaptive Probe Volumes with Lighting Scenario blending on or off for a URP asset. Quality
-        /// levels with it off (for example a Mobile level) fall back to the Sky Profile's ambient light.
+        /// Turns Adaptive Probe Volumes on or off for a URP asset. Quality levels with it off (for example a
+        /// Mobile level) keep the Sky Profile's ambient light without the baked occlusion.
         /// </summary>
         public static void SetUsesBakedLighting(RenderPipelineAsset pipeline, bool enabled)
         {
@@ -77,11 +84,6 @@ namespace ShaderFactory.CozyShaders
             }
 
             system.intValue = enabled ? AdaptiveProbeVolumesValue : LightProbeGroupsValue;
-            if (enabled)
-            {
-                serialized.FindProperty(ScenariosField).boolValue = true;
-                serialized.FindProperty(ScenarioBlendingField).boolValue = true;
-            }
             serialized.ApplyModifiedProperties();
             AssetDatabase.SaveAssetIfDirty(pipeline);
         }
@@ -99,13 +101,14 @@ namespace ShaderFactory.CozyShaders
         public static List<string> FindSetupProblems(SkyController controller)
         {
             List<string> problems = new List<string>();
+            Scene scene = controller.gameObject.scene;
 
             if (!UsesBakedLighting(GraphicsSettings.currentRenderPipeline))
             {
-                problems.Add($"The current quality level ({QualitySettings.names[QualitySettings.GetQualityLevel()]}) does not use Adaptive Probe Volumes with scenario blending.");
+                problems.Add($"The current quality level ({QualitySettings.names[QualitySettings.GetQualityLevel()]}) does not use Adaptive Probe Volumes.");
             }
 
-            if (FindGlobalProbeVolume(controller.gameObject.scene) == null)
+            if (FindGlobalProbeVolume(scene) == null)
             {
                 problems.Add("The scene has no global Adaptive Probe Volume.");
             }
@@ -114,57 +117,44 @@ namespace ShaderFactory.CozyShaders
             {
                 problems.Add("The scene has no Lighting Settings asset.");
             }
-            else if (!settings.bakedGI || settings.mixedBakeMode != MixedLightingMode.IndirectOnly)
+            else if (!settings.bakedGI || settings.lightmapper == LightingSettings.Lightmapper.ProgressiveCPU)
             {
-                problems.Add("Lighting Settings need Baked Global Illumination on and Mixed Lighting Mode \"Baked Indirect\".");
+                problems.Add("Lighting Settings need Baked Global Illumination on and the Progressive GPU lightmapper (the CPU one cannot bake sky occlusion).");
             }
 
-            int lightmapped = FindLightmapReceivers(controller.gameObject.scene).Count;
+            int lightmapped = FindLightmapReceivers(scene).Count;
             if (lightmapped > 0)
             {
                 problems.Add($"{lightmapped} static renderer(s) receive Global Illumination from lightmaps, so they ignore the probes. They should use Light Probes.");
             }
 
-            if (!IsMixed(controller.SunLight) || !IsMixed(controller.MoonLight))
+            if (IsBaked(controller.SunLight) || IsBaked(controller.MoonLight))
             {
-                problems.Add("The sun and moon lights should be Mixed, so their bounced light is baked while their direct light stays realtime.");
+                problems.Add("The sun and moon should be Realtime lights, so nothing of them gets baked.");
             }
 
-            ProbeVolumeBakingSet bakingSet = FindBakingSet(controller.gameObject.scene);
+            ProbeVolumeBakingSet bakingSet = FindBakingSet(scene);
             if (bakingSet == null)
             {
                 problems.Add("The scene has no Baking Set yet.");
             }
-            else
+            else if (!bakingSet.skyOcclusion)
             {
-                foreach (BakedLightingTime time in controller.BakedLightingTimes)
-                {
-                    if (!ContainsScenario(bakingSet, time.scenario))
-                    {
-                        problems.Add($"The Baking Set has no \"{time.scenario}\" Lighting Scenario.");
-                    }
-                }
+                problems.Add("The Baking Set does not bake Sky Occlusion.");
             }
 
             return problems;
         }
 
-        /// <summary> Which of the controller's scenarios already have baked data. </summary>
-        public static string DescribeBakedScenarios(SkyController controller)
+        /// <summary> One line about the current bake, for the Inspector. </summary>
+        public static string DescribeBake(SkyController controller)
         {
             ProbeVolumeBakingSet bakingSet = FindBakingSet(controller.gameObject.scene);
-            if (bakingSet == null)
+            if (bakingSet == null || !bakingSet.HasBakedData(DefaultScenario))
             {
-                return "Not baked yet.";
+                return "Ambient occlusion is not baked yet.";
             }
-
-            List<string> lines = new List<string>();
-            foreach (BakedLightingTime time in controller.BakedLightingTimes)
-            {
-                bool baked = ContainsScenario(bakingSet, time.scenario) && bakingSet.HasBakedData(time.scenario);
-                lines.Add($"{time.scenario} ({FormatHour(time.hour)}): {(baked ? "baked" : "not baked")}");
-            }
-            return string.Join("\n", lines);
+            return "Ambient occlusion is baked. Bake again after moving static objects.";
         }
 
         // ---------------------------------------------------------------- Setup
@@ -177,7 +167,7 @@ namespace ShaderFactory.CozyShaders
             {
                 if (!EditorSceneManager.SaveScene(scene))
                 {
-                    Status = "Save the scene first: baked lighting is stored next to it.";
+                    Status = "Save the scene first: the baked occlusion is stored next to it.";
                     return false;
                 }
             }
@@ -204,17 +194,20 @@ namespace ShaderFactory.CozyShaders
                 AssetDatabase.CreateAsset(settings, settingsPath);
                 Lightmapping.lightingSettings = settings;
             }
-            Undo.RecordObject(settings, "Set Up Baked Lighting");
+            Undo.RecordObject(settings, "Set Up Baked Ambient Occlusion");
             settings.bakedGI = true;
             settings.realtimeGI = false;
-            settings.mixedBakeMode = MixedLightingMode.IndirectOnly;
+            if (settings.lightmapper == LightingSettings.Lightmapper.ProgressiveCPU)
+            {
+                settings.lightmapper = LightingSettings.Lightmapper.ProgressiveGPU;
+            }
             EditorUtility.SetDirty(settings);
 
-            MakeMixed(controller.SunLight);
-            MakeMixed(controller.MoonLight);
+            MakeRealtime(controller.SunLight);
+            MakeRealtime(controller.MoonLight);
 
-            // Static renderers default to lightmaps, which bake one time of day and ignore the probes.
-            // With Light Probes they read the Adaptive Probe Volume, so the blended scenarios reach them.
+            // Static renderers default to lightmaps, which ignore the probes. With Light Probes they read
+            // the Adaptive Probe Volume, and so the baked occlusion.
             foreach (MeshRenderer renderer in FindLightmapReceivers(scene))
             {
                 Undo.RecordObject(renderer, "Receive GI from Light Probes");
@@ -232,7 +225,7 @@ namespace ShaderFactory.CozyShaders
                     return false;
                 }
             }
-            SetScenarios(bakingSet, controller.BakedLightingTimes);
+            ConfigureBakingSet(bakingSet);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
@@ -260,6 +253,16 @@ namespace ShaderFactory.CozyShaders
             {
                 AssetDatabase.CreateFolder(Path.GetDirectoryName(scene.path).Replace('\\', '/'), scene.name);
             }
+            // Changed before the asset is saved: editing it on disk while a bake runs makes Unity reload it mid-bake.
+            SerializedObject serialized = new SerializedObject(bakingSet);
+            SerializedProperty spacing = serialized.FindProperty(ProbeSpacingField);
+            if (spacing != null)
+            {
+                spacing.floatValue = NewBakingSetProbeSpacing;
+            }
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            ConfigureBakingSet(bakingSet);
+
             AssetDatabase.CreateAsset(bakingSet, AssetDatabase.GenerateUniqueAssetPath(folder + "/" + scene.name + " Baking Set.asset"));
 
             bakingSet.TryAddScene(AssetDatabase.AssetPathToGUID(scene.path));
@@ -268,27 +271,37 @@ namespace ShaderFactory.CozyShaders
             return bakingSet;
         }
 
-        /// <summary> Makes the Baking Set's scenarios exactly the controller's, keeping data already baked. </summary>
-        private static void SetScenarios(ProbeVolumeBakingSet bakingSet, IReadOnlyList<BakedLightingTime> times)
+        /// <summary>
+        /// Sky Occlusion on, dilation on (so probes that end up inside walls borrow from their neighbours
+        /// instead of going black), and one Lighting Scenario: the occlusion does not change with the time.
+        /// </summary>
+        private static void ConfigureBakingSet(ProbeVolumeBakingSet bakingSet)
         {
-            foreach (BakedLightingTime time in times)
+            bakingSet.TryAddScenario(DefaultScenario);
+
+            SerializedObject serialized = new SerializedObject(bakingSet);
+            serialized.FindProperty(SkyOcclusionField).boolValue = true;
+            SerializedProperty dilation = serialized.FindProperty(DilationField);
+            if (dilation != null)
             {
-                if (!string.IsNullOrEmpty(time.scenario))
+                dilation.boolValue = true;
+            }
+            // Set through the serialized data, because Unity's own setter refuses a scenario that is not baked yet.
+            serialized.FindProperty(ActiveScenarioField).stringValue = DefaultScenario;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            // Scenarios left over from other setups would only take memory.
+            List<string> extraScenarios = new List<string>();
+            foreach (string scenario in bakingSet.lightingScenarios)
+            {
+                if (scenario != DefaultScenario)
                 {
-                    bakingSet.TryAddScenario(time.scenario);
+                    extraScenarios.Add(scenario);
                 }
             }
-
-            // Drop Unity's "Default" scenario when the controller does not use it, so it is not baked for nothing.
-            bool usesDefault = false;
-            foreach (BakedLightingTime time in times)
+            foreach (string scenario in extraScenarios)
             {
-                usesDefault |= time.scenario == "Default";
-            }
-            if (!usesDefault && ContainsScenario(bakingSet, "Default") && bakingSet.lightingScenarios.Count > 1)
-            {
-                SetActiveScenario(bakingSet, times[0].scenario);
-                bakingSet.RemoveScenario("Default");
+                bakingSet.RemoveScenario(scenario);
             }
 
             EditorUtility.SetDirty(bakingSet);
@@ -296,17 +309,11 @@ namespace ShaderFactory.CozyShaders
 
         // ---------------------------------------------------------------- Bake
 
-        /// <summary> Sets up the scene if needed, then bakes every scenario one after the other. </summary>
-        public static void BakeTimeOfDay(SkyController controller)
+        /// <summary> Sets up the scene if needed, then bakes the ambient occlusion. </summary>
+        public static void BakeAmbientOcclusion(SkyController controller)
         {
             if (IsBaking || EditorApplication.isPlayingOrWillChangePlaymode)
             {
-                return;
-            }
-
-            if (controller.BakedLightingTimes.Count == 0)
-            {
-                Status = "Add at least one time of day to bake.";
                 return;
             }
 
@@ -319,12 +326,11 @@ namespace ShaderFactory.CozyShaders
             {
                 controller = controller,
                 bakingSet = FindBakingSet(controller.gameObject.scene),
-                times = new List<BakedLightingTime>(controller.BakedLightingTimes),
-                originalTime = controller.TimeOfDay,
-                // Turning on Adaptive Probe Volumes rebuilds the render pipeline; give it a few frames.
+                // Turning on Adaptive Probe Volumes rebuilds the render pipeline, sometimes a little later.
+                // A bake that is running when that happens loses its data, so let it settle first.
                 framesToWait = 5,
+                startAfter = EditorApplication.timeSinceStartup + 1.0,
             };
-            SkyController.PauseBakedLightingBlend = true;
             Status = "Getting ready to bake...";
             EditorApplication.update += Tick;
         }
@@ -360,14 +366,42 @@ namespace ShaderFactory.CozyShaders
                 return;
             }
 
+            if (bake.started)
+            {
+                if (AdaptiveProbeVolumes.isRunning || Lightmapping.isRunning)
+                {
+                    return;
+                }
+                if (bake.bakingSet.HasBakedData(DefaultScenario))
+                {
+                    Finish("Ambient occlusion baked.");
+                    return;
+                }
+                // The render pipeline restarted during the bake. Try once more.
+                if (bake.attempts >= 2)
+                {
+                    Finish("Baking failed. Check the Console.");
+                    return;
+                }
+                bake.started = false;
+                bake.startAfter = EditorApplication.timeSinceStartup + 1.0;
+                return;
+            }
+
+            if (EditorApplication.timeSinceStartup < bake.startAfter)
+            {
+                return;
+            }
+
             // Saving assets or changing the URP asset restarts the render pipeline, which shuts Adaptive
             // Probe Volumes down until something renders again. Render once so the bake can start.
-            if (!ProbeReferenceVolume.instance.isInitialized)
+            ProbeReferenceVolume probes = ProbeReferenceVolume.instance;
+            if (!probes.isInitialized)
             {
                 RenderOnce();
-                if (!ProbeReferenceVolume.instance.isInitialized)
+                if (!probes.isInitialized)
                 {
-                    if (++bake.initializeAttempts > 30)
+                    if (++bake.initializeAttempts > 60)
                     {
                         Finish("Adaptive Probe Volumes did not start. Check that the current quality level's URP asset uses them.");
                     }
@@ -375,44 +409,14 @@ namespace ShaderFactory.CozyShaders
                 }
             }
 
-            if (bake.waitingForBake)
-            {
-                if (AdaptiveProbeVolumes.isRunning || Lightmapping.isRunning)
-                {
-                    return;
-                }
-                bake.waitingForBake = false;
-                if (!bake.bakingSet.HasBakedData(bake.times[bake.index].scenario))
-                {
-                    Finish($"Baking \"{bake.times[bake.index].scenario}\" failed. Check the Console.");
-                    return;
-                }
-            }
-
-            bake.index++;
-            if (bake.index >= bake.times.Count)
-            {
-                Finish($"Baked {bake.times.Count} times of day.");
-                return;
-            }
-
-            BakedLightingTime time = bake.times[bake.index];
-            if (string.IsNullOrEmpty(time.scenario))
-            {
-                return;
-            }
-
-            // Light the scene as it is at this hour, make the scenario active, and bake it.
-            SetActiveScenario(bake.bakingSet, time.scenario);
-            bake.controller.SetTime(time.hour);
-            Status = $"Baking \"{time.scenario}\" ({FormatHour(time.hour)}), {bake.index + 1} of {bake.times.Count}...";
-
+            Status = "Baking ambient occlusion...";
             if (!AdaptiveProbeVolumes.BakeAsync())
             {
-                Finish($"Could not start baking \"{time.scenario}\". Check the Console, and that the scene has renderers with Contribute Global Illumination on.");
+                Finish("Could not start baking. Check the Console, and that the scene has renderers with Contribute Global Illumination on.");
                 return;
             }
-            bake.waitingForBake = true;
+            bake.started = true;
+            bake.attempts++;
         }
 
         private static void Finish(string message)
@@ -420,13 +424,11 @@ namespace ShaderFactory.CozyShaders
             EditorApplication.update -= Tick;
             BakeState finished = bake;
             bake = null;
-            SkyController.PauseBakedLightingBlend = false;
             Status = message;
             Debug.Log("Cozy Sky: " + message);
 
             if (finished != null && finished.controller != null)
             {
-                finished.controller.SetTime(finished.originalTime);
                 EditorSceneManager.MarkSceneDirty(finished.controller.gameObject.scene);
                 EditorSceneManager.SaveScene(finished.controller.gameObject.scene);
             }
@@ -481,29 +483,6 @@ namespace ShaderFactory.CozyShaders
             return null;
         }
 
-        /// <summary>
-        /// Makes a scenario the one the next bake writes to. Set through the asset's serialized data, because
-        /// Unity's own setter refuses scenarios that have not been baked yet.
-        /// </summary>
-        private static void SetActiveScenario(ProbeVolumeBakingSet bakingSet, string scenario)
-        {
-            SerializedObject serialized = new SerializedObject(bakingSet);
-            serialized.FindProperty("lightingScenario").stringValue = scenario;
-            serialized.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        private static bool ContainsScenario(ProbeVolumeBakingSet bakingSet, string scenario)
-        {
-            foreach (string existing in bakingSet.lightingScenarios)
-            {
-                if (existing == scenario)
-                {
-                    return true;
-                }
-            }
-            return false;
-        }
-
         /// <summary> Renders a hidden camera once, which makes the render pipeline start Adaptive Probe Volumes. </summary>
         private static void RenderOnce()
         {
@@ -547,27 +526,20 @@ namespace ShaderFactory.CozyShaders
             return renderers;
         }
 
-        private static bool IsMixed(Light light)
+        private static bool IsBaked(Light light)
         {
-            return light != null && light.lightmapBakeType == LightmapBakeType.Mixed;
+            return light != null && light.lightmapBakeType != LightmapBakeType.Realtime;
         }
 
-        private static void MakeMixed(Light light)
+        private static void MakeRealtime(Light light)
         {
-            if (light == null || light.lightmapBakeType == LightmapBakeType.Mixed)
+            if (!IsBaked(light))
             {
                 return;
             }
-            Undo.RecordObject(light, "Make Light Mixed");
-            light.lightmapBakeType = LightmapBakeType.Mixed;
+            Undo.RecordObject(light, "Make Light Realtime");
+            light.lightmapBakeType = LightmapBakeType.Realtime;
             EditorUtility.SetDirty(light);
-        }
-
-        public static string FormatHour(float hours)
-        {
-            int wholeHours = Mathf.FloorToInt(hours) % 24;
-            int minutes = Mathf.FloorToInt((hours - Mathf.Floor(hours)) * 60f);
-            return $"{wholeHours:00}:{minutes:00}";
         }
     }
 }

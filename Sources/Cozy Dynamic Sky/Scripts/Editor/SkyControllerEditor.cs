@@ -67,11 +67,12 @@ namespace ShaderFactory.CozyShaders
             }
 
             EditorGUILayout.Space();
-            EditorGUILayout.LabelField("Baked Lighting by Time of Day", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField("Baked Ambient Occlusion", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField("Bakes how much sky each spot sees. The colour still comes from the sky at the current time; nothing bounces.", EditorStyles.wordWrappedMiniLabel);
 
-            // Per platform: each quality level's URP asset decides whether baked scenarios are used.
-            // Levels without them (for example Mobile) light the scene with the profile's ambient light.
-            EditorGUILayout.LabelField("Use baked lighting on quality level:", EditorStyles.miniLabel);
+            // Per platform: each quality level's URP asset decides whether the baked occlusion is used.
+            // Levels without it (for example Mobile) light the scene with the profile's ambient light only.
+            EditorGUILayout.LabelField("Use baked occlusion on quality level:", EditorStyles.miniLabel);
             string[] levels = QualitySettings.names;
             int currentLevel = QualitySettings.GetQualityLevel();
             for (int level = 0; level < levels.Length; level++)
@@ -94,25 +95,11 @@ namespace ShaderFactory.CozyShaders
             List<string> setupProblems = SkyLightingBaker.FindSetupProblems(controller);
             if (setupProblems.Count > 0)
             {
-                EditorGUILayout.HelpBox("Bake Time of Day will set these up first:\n" + string.Join("\n", setupProblems), MessageType.Info);
+                EditorGUILayout.HelpBox("Bake Ambient Occlusion will set these up first:\n" + string.Join("\n", setupProblems), MessageType.Info);
             }
             else
             {
-                EditorGUILayout.HelpBox(SkyLightingBaker.DescribeBakedScenarios(controller), MessageType.None);
-            }
-
-            // Live readout of what the probes are blending right now, so it is easy to see that it follows the time.
-            ProbeReferenceVolume probes = ProbeReferenceVolume.instance;
-            if (SkyController.BakedLightingAvailable && !string.IsNullOrEmpty(probes.lightingScenario))
-            {
-                string blendText = string.IsNullOrEmpty(probes.otherScenario)
-                    ? $"Showing now: {probes.lightingScenario}"
-                    : $"Showing now: {probes.lightingScenario} → {probes.otherScenario} ({probes.scenarioBlendingFactor:P0})";
-                EditorGUILayout.LabelField(blendText, EditorStyles.miniBoldLabel);
-            }
-            else
-            {
-                EditorGUILayout.LabelField("Showing now: ambient light only (the current quality level does not use baked lighting).", EditorStyles.wordWrappedMiniLabel);
+                EditorGUILayout.HelpBox(SkyLightingBaker.DescribeBake(controller), MessageType.None);
             }
 
             using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode))
@@ -124,10 +111,10 @@ namespace ShaderFactory.CozyShaders
                         SkyLightingBaker.Cancel();
                     }
                 }
-                else if (GUILayout.Button(new GUIContent("Bake Time of Day",
-                             "Bakes one Lighting Scenario for each time of day above. The direct sun stays realtime.")))
+                else if (GUILayout.Button(new GUIContent("Bake Ambient Occlusion",
+                             "Bakes sky occlusion for static objects (Contribute GI). Bake again after moving them.")))
                 {
-                    SkyLightingBaker.BakeTimeOfDay(controller);
+                    SkyLightingBaker.BakeAmbientOcclusion(controller);
                 }
             }
 

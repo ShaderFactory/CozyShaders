@@ -1,9 +1,7 @@
 {
     "name": "shaderfactory.cozyshaders",
     "rootNamespace": "ShaderFactory.CozyShaders",
-    "references": [
-        "Unity.RenderPipelines.Core.Runtime"
-    ],
+    "references": [],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

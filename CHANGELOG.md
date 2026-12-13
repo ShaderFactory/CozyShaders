@@ -6,20 +6,18 @@ All notable changes to Cozy Shaders are recorded here. The package follows
 ## [0.5.0] - 2026-12-13
 
 ### Added
-- Baked lighting by time of day with Adaptive Probe Volumes. The Sky Controller lists Lighting Scenarios
-  with the hour each one is baked at (default: Night 00:00, Morning 07:00, Afternoon 13:00, Sunset 18:00)
-  and blends the two around the current time with `BlendLightingScenario`, at most every
-  "Baked Lighting Update Interval" seconds in Play mode. The direct sun and moon stay realtime.
-- "Bake Time of Day" button in the Sky Controller Inspector. It sets up what is missing (Adaptive Probe
-  Volumes with scenario blending on the current quality level's URP asset, a global Adaptive Probe Volume,
-  Lighting Settings with Baked Indirect mixed lighting, Mixed sun and moon lights, a Baking Set with the
-  scenarios), then bakes each scenario with the sky set to its hour.
-- Per-platform choice: the Inspector lists every quality level with a toggle for baked lighting. Levels
-  without it (for example Mobile) keep the Sky Profile's ambient light, as before.
-- `BakedLightingTime`, `SkyController.UpdateBakedLighting`, `SkyController.BakedLightingAvailable`.
+- Baked ambient occlusion that follows the sky. "Bake Ambient Occlusion" in the Sky Controller Inspector
+  bakes only how much sky each spot sees (Adaptive Probe Volumes Sky Occlusion). At runtime URP multiplies
+  it by the ambient light the Sky Controller sets, so corners, tunnels and the space under roofs get darker
+  while their colour still changes with the time of day. Nothing is bounced: the sun and moon stay Realtime.
+- The button sets up what is missing first: Adaptive Probe Volumes on the current quality level's URP asset,
+  a global Adaptive Probe Volume, Lighting Settings with Baked Global Illumination and the GPU lightmapper,
+  Realtime sun and moon, static renderers reading Light Probes, and a Baking Set with Sky Occlusion and
+  dilation on (probes every 0.5 m for a new one).
+- Per-platform choice: the Inspector lists every quality level with a toggle. Levels without it (for example
+  Mobile) keep the Sky Profile's ambient light without occlusion.
 
 ### Changed
-- The package assembly now references `Unity.RenderPipelines.Core.Runtime`.
 - The Cozy Sky editor scripts moved into their own Editor-only assembly, `shaderfactory.cozyshaders.editor`.
 
 ## [0.4.0] - 2026-12-13
