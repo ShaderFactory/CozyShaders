@@ -32,5 +32,9 @@ namespace ShaderFactory.CozyShaders
         public static readonly int MoonDirection = Shader.PropertyToID("_CozyMoonDirection");
         public static readonly int SunColor = Shader.PropertyToID("_CozySunColor");
         public static readonly int FogColor = Shader.PropertyToID("_CozyFogColor");
+
+        // Read by the Cozy surface shaders (CozyLitBehaviour, through CozyAmbientOcclusion.hlsl).
+        /// <summary> How much darker baked ambient occlusion gets: the lightmap is raised to the power 1 + this value. </summary>
+        public static readonly int AmbientOcclusionDarkness = Shader.PropertyToID("_CozyAmbientOcclusionDarkness");
     }
 }
