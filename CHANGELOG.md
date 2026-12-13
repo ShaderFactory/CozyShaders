@@ -17,6 +17,9 @@ All notable changes to Cozy Shaders are recorded here. The package follows
   `CozyLitBehaviour`). Darkness scales how far shaded spots drop below 1, so the darkest spots reach black first;
   Spread raises the occlusion to a power so the shading reaches further out from corners. Both use the lightmap's
   brightness only, so a tinted lightmap cannot turn the shade orange.
+- **Ambient Occlusion On Sunlight** on the Sky Controller (0 to 1, default 1): how much the baked occlusion also
+  darkens direct sunlight (global `_CozyAmbientOcclusionOnSunlight`). 0 darkens only the sky light; 1 keeps
+  corners dark in full sun for a painted look.
 - `SkyController.HoldAmbientLight`: while true, Sky Controllers leave the ambient light alone. The bake uses it so
   the white sky stays white (and the scene does not flicker) until the bake is done.
 

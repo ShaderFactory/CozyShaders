@@ -8,6 +8,9 @@
 float _CozyAmbientOcclusionDarkness;
 // Spread: raises the occlusion to a power, which pulls light shading further out from corners.
 float _CozyAmbientOcclusionSpread;
+// On Sunlight: how much of the occlusion also darkens direct sunlight (0 = none, physically correct;
+// 1 = all, the painted look where corners stay dark in full sun).
+float _CozyAmbientOcclusionOnSunlight;
 
 void CozyDarkenOcclusion_float(float3 Occlusion, out float3 Out)
 {
@@ -21,6 +24,19 @@ void CozyDarkenOcclusion_half(half3 Occlusion, out half3 Out)
 {
     float3 result;
     CozyDarkenOcclusion_float(Occlusion, result);
+    Out = (half3)result;
+}
+
+// Takes the output of CozyDarkenOcclusion and returns the factor for direct sunlight.
+void CozySunlightOcclusion_float(float3 Occlusion, out float3 Out)
+{
+    Out = lerp(1.0, Occlusion, saturate(_CozyAmbientOcclusionOnSunlight));
+}
+
+void CozySunlightOcclusion_half(half3 Occlusion, out half3 Out)
+{
+    float3 result;
+    CozySunlightOcclusion_float(Occlusion, result);
     Out = (half3)result;
 }
 

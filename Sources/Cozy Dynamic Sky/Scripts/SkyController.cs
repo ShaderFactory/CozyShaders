@@ -55,6 +55,9 @@ namespace ShaderFactory.CozyShaders
         [Tooltip("How far the shading reaches out from corners and contact points. 0 keeps the baked size.")]
         [Range(0f, 4f)]
         [SerializeField] private float ambientOcclusionSpread = 0f;
+        [Tooltip("How much the baked occlusion also darkens direct sunlight. 0 darkens only the sky light (physically correct); 1 keeps corners dark even in full sun, for a painted look.")]
+        [Range(0f, 1f)]
+        [SerializeField] private float ambientOcclusionOnSunlight = 1f;
 
         [Header("Auto cycle (Play mode only)")]
         [Tooltip("Advance the time by itself. Leave it off when a game clock calls SetTime.")]
@@ -243,6 +246,7 @@ namespace ShaderFactory.CozyShaders
             Shader.SetGlobalFloat(SkyShaderProperties.TimeOfDay, timeOfDay);
             Shader.SetGlobalFloat(SkyShaderProperties.AmbientOcclusionDarkness, ambientOcclusionDarkness);
             Shader.SetGlobalFloat(SkyShaderProperties.AmbientOcclusionSpread, ambientOcclusionSpread);
+            Shader.SetGlobalFloat(SkyShaderProperties.AmbientOcclusionOnSunlight, ambientOcclusionOnSunlight);
             UpdateEvents(sunHeight);
         }
 
