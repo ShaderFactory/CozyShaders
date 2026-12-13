@@ -21,7 +21,8 @@ All notable changes to Cozy Shaders are recorded here. The package follows
 ### Changed
 - `CozyLitBehaviour` (so `CozySurfaceComposite`): on lightmapped objects the ambient light is now the live
   trilight sky colour (Ambient node, picked by the surface normal) multiplied by the lightmap, so baked
-  occlusion keeps the colour of the current time of day. Objects without lightmaps are unchanged.
+  occlusion keeps the colour of the current time of day. The sky reflection is darkened by the same occlusion,
+  so covered spots do not keep a grey sheen. Objects without lightmaps are unchanged.
 - The Cozy Sky editor scripts moved into their own Editor-only assembly, `shaderfactory.cozyshaders.editor`.
 
 ## [0.4.0] - 2026-12-13
