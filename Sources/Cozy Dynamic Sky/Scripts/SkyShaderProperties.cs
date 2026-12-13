@@ -24,6 +24,7 @@ namespace ShaderFactory.CozyShaders
         public static readonly int CloudContrast = Shader.PropertyToID("_CozyCloudContrast");
         public static readonly int CloudSpeed = Shader.PropertyToID("_CozyCloudSpeed");
         public static readonly int CloudHeight = Shader.PropertyToID("_CozyCloudHeight");
+        public static readonly int CloudCurvature = Shader.PropertyToID("_CozyCloudCurvature");
         public static readonly int CloudFrequency = Shader.PropertyToID("_CozyCloudFrequency");
         public static readonly int CloudLayers = Shader.PropertyToID("_CozyCloudLayers");
         public static readonly int CloudSilverLining = Shader.PropertyToID("_CozyCloudSilverLining");

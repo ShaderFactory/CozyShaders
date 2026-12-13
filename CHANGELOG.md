@@ -3,6 +3,18 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.10.0] - 2026-12-13
+
+### Added
+- **Cloud Curvature** on the Sky Profile (0 to 1, default 0.05): 0 lays the clouds on a flat ceiling over the
+  world, higher values bend them down toward the horizon like a dome. 0.9.0 always used a strong curve
+  (about 1 on this scale), which made the sky read as a sphere. New shader global `_CozyCloudCurvature`.
+
+### Changed
+- The cloud slices now start at a slightly different height on every pixel, so they blend into a soft
+  gradient instead of showing as stair steps at shallow angles (at the cost of a little grain on the edges).
+- Upper slices thin out with height squared, so thick clouds get rounded tops instead of pointed spikes.
+
 ## [0.9.0] - 2026-12-13
 
 ### Added

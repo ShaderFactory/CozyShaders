@@ -55,13 +55,17 @@ float CozyCloudsShape(float2 uv, float2 wind, float threshold, float sharpness)
     return saturate((density - threshold) * sharpness);
 }
 
-// The clouds sit on shells around a small planet (radius in the same units as Height), so they curve down
-// to the horizon instead of stretching to infinity like a flat ceiling. Returns how far the view ray travels,
-// from the ground, to reach the shell at this altitude.
-#define COZY_CLOUDS_PLANET_RADIUS 25.0
-float CozyCloudsShellDistance(float viewHeight, float altitude)
+// How far the view ray travels, from the ground, to reach the cloud layer at this altitude.
+// Curvature 0 is a flat ceiling over the world. Above 0 the layer bends down around a planet of radius
+// 25 / Curvature (in the same units as Height), so far clouds shrink toward the horizon instead of
+// stretching into streaks; Curvature 1 is a strongly round, dome-like sky.
+float CozyCloudsLayerDistance(float viewHeight, float altitude, float curvature)
 {
-    float r = COZY_CLOUDS_PLANET_RADIUS;
+    if (curvature < 0.001)
+    {
+        return altitude / max(viewHeight, 0.02);
+    }
+    float r = 25.0 / curvature;
     float b = r * viewHeight;
     return -b + sqrt(b * b + 2.0 * r * altitude + altitude * altitude);
 }
@@ -79,12 +83,13 @@ float CozyCloudsForwardScatter(float cosAngle, float g)
 // Layers: how many slices (1 to 32). Coverage: how much of the sky is cloudy (0..1).
 // Thickness: how far apart the slices are, so how tall the clouds look. Contrast: how sharp the edges are.
 // Speed: drift speed. Height: how high the clouds float; higher clouds look smaller overhead and pack
-// closer together toward the horizon. Frequency: how many clouds fit in the same patch of sky (bigger =
+// closer together toward the horizon. Curvature: 0 = flat ceiling, higher = bent around a small planet.
+// Frequency: how many clouds fit in the same patch of sky (bigger =
 // smaller, busier clouds).
 // Opacity: overall strength (0 hides the clouds). SilverLining: glow of thin edges when the sun is behind.
 // Color is premultiplied by Alpha: final = sky * (1 - Alpha) + Color.
 void CozyClouds_float(float3 ViewDir, float3 SunDirection, float3 SunColor, float3 ZenithColor, float3 HorizonColor,
-    float Layers, float Coverage, float Thickness, float Contrast, float Speed, float Height, float Frequency, float Opacity,
+    float Layers, float Coverage, float Thickness, float Contrast, float Speed, float Height, float Curvature, float Frequency, float Opacity,
     float SilverLining, float Time, out float3 Color, out float Alpha)
 {
     Color = 0.0;
@@ -120,6 +125,10 @@ void CozyClouds_float(float3 ViewDir, float3 SunDirection, float3 SunColor, floa
     // the clouds a bit thicker and fuller instead of only smoother.
     float sliceExponent = 3.0 / sqrt((float)layerCount);
 
+    // A different start between slices for every pixel, so the slices blend into a soft gradient instead of
+    // showing as stair steps where the view is shallow.
+    float jitter = CozyCloudsHash(direction.xz * 937.1 + direction.y * 211.7);
+
     float transmittance = 1.0;
     for (int layer = 0; layer < COZY_CLOUDS_MAX_LAYERS; layer++)
     {
@@ -129,12 +138,13 @@ void CozyClouds_float(float3 ViewDir, float3 SunDirection, float3 SunColor, floa
         }
 
         // 0 = bottom slice, 1 = top slice.
-        float height = layerCount > 1 ? layer / (float)(layerCount - 1) : 0.0;
+        float height = layerCount > 1 ? saturate((layer + jitter) / layerCount) : 0.0;
         // Each slice is a shell at its own altitude: the top of the stack sits Thickness * 0.5 above Height.
         float altitude = max(Height, 0.01) + height * max(Thickness, 0.0) * 0.5;
-        float2 uv = direction.xz * CozyCloudsShellDistance(direction.y, altitude) * Frequency * 0.35;
-        // Higher slices keep only the cores, so the stack is wide at the base and rounded on top.
-        float sliceThreshold = threshold + height * 0.35;
+        float2 uv = direction.xz * CozyCloudsLayerDistance(direction.y, altitude, max(Curvature, 0.0)) * Frequency * 0.35;
+        // Higher slices keep only the cores. Growing with height squared keeps the sides upright and rounds
+        // the top like a dome, where a straight ramp makes pointed, spiky tops.
+        float sliceThreshold = threshold + height * height * 0.35;
         float cloud = CozyCloudsShape(uv, wind, sliceThreshold, sharpness);
         if (cloud <= 0.0)
         {
@@ -162,13 +172,13 @@ void CozyClouds_float(float3 ViewDir, float3 SunDirection, float3 SunColor, floa
 }
 
 void CozyClouds_half(half3 ViewDir, half3 SunDirection, half3 SunColor, half3 ZenithColor, half3 HorizonColor,
-    half Layers, half Coverage, half Thickness, half Contrast, half Speed, half Height, half Frequency, half Opacity,
+    half Layers, half Coverage, half Thickness, half Contrast, half Speed, half Height, half Curvature, half Frequency, half Opacity,
     half SilverLining, half Time, out half3 Color, out half Alpha)
 {
     float3 color;
     float alpha;
     CozyClouds_float(ViewDir, SunDirection, SunColor, ZenithColor, HorizonColor, Layers, Coverage, Thickness,
-        Contrast, Speed, Height, Frequency, Opacity, SilverLining, Time, color, alpha);
+        Contrast, Speed, Height, Curvature, Frequency, Opacity, SilverLining, Time, color, alpha);
     Color = (half3)color;
     Alpha = (half)alpha;
 }

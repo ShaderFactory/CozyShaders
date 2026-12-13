@@ -36,6 +36,7 @@ namespace ShaderFactory.CozyShaders
         public float cloudContrast;
         public float cloudSpeed;
         public float cloudHeight;
+        public float cloudCurvature;
         public float cloudFrequency;
         // Kept as a float so it can blend between profiles; the shader rounds it to whole layers.
         public float cloudLayers;
@@ -75,6 +76,7 @@ namespace ShaderFactory.CozyShaders
             result.cloudContrast = Mathf.Lerp(from.cloudContrast, to.cloudContrast, t);
             result.cloudSpeed = Mathf.Lerp(from.cloudSpeed, to.cloudSpeed, t);
             result.cloudHeight = Mathf.Lerp(from.cloudHeight, to.cloudHeight, t);
+            result.cloudCurvature = Mathf.Lerp(from.cloudCurvature, to.cloudCurvature, t);
             result.cloudFrequency = Mathf.Lerp(from.cloudFrequency, to.cloudFrequency, t);
             result.cloudLayers = Mathf.Lerp(from.cloudLayers, to.cloudLayers, t);
             result.cloudSilverLining = Mathf.Lerp(from.cloudSilverLining, to.cloudSilverLining, t);
