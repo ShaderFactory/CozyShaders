@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.Rendering;
@@ -68,6 +69,18 @@ namespace ShaderFactory.CozyShaders
         [Tooltip("Night ends. Also called when the controller starts in the day, so lights can switch off.")]
         [SerializeField] private UnityEvent onNightEnd = new UnityEvent();
 
+        [Header("Baked lighting (Adaptive Probe Volumes)")]
+        [Tooltip("Blend the baked Lighting Scenarios below by time of day. Only does something when the active " +
+                 "URP asset uses Adaptive Probe Volumes and the scenarios are baked; otherwise the profile's " +
+                 "ambient light is used, as before.")]
+        [SerializeField] private bool blendBakedLighting = true;
+        [Tooltip("One Lighting Scenario per time of day. The controller blends between the two around the current time.")]
+        [SerializeField] private List<BakedLightingTime> bakedLightingTimes = BakedLightingTime.CreateDefaults();
+        [Tooltip("Seconds between baked lighting blend updates in Play mode. Blending is cheap but not free, " +
+                 "and the light changes slowly, so it does not need to update every frame.")]
+        [Min(0f)]
+        [SerializeField] private float bakedLightingUpdateInterval = 0.5f;
+
         /// <summary> The sun rises above the horizon. </summary>
         public event Action Sunrise;
         /// <summary> The sun sets below the horizon. </summary>
@@ -86,6 +99,11 @@ namespace ShaderFactory.CozyShaders
         private bool? sunWasUp;
         private bool? wasNight;
 
+        // Next unscaled time the baked lighting blend may update in Play mode.
+        private float nextBakedLightingUpdate;
+        // Scenarios last reported as missing, so the warning is not repeated every update.
+        private string lastBakedLightingWarning;
+
         /// <summary> Time of day in hours, 0 to 24. </summary>
         public float TimeOfDay => timeOfDay;
         public SkyProfile Profile => profile;
@@ -97,6 +115,25 @@ namespace ShaderFactory.CozyShaders
         public bool IsNight => wasNight ?? false;
         /// <summary> The look applied on the last update, after any profile blend. </summary>
         public SkyLook CurrentLook { get; private set; }
+        /// <summary> The Lighting Scenarios to bake and blend, one per time of day. </summary>
+        public IReadOnlyList<BakedLightingTime> BakedLightingTimes => bakedLightingTimes;
+        public bool BlendsBakedLighting => blendBakedLighting;
+
+        /// <summary> Set by the editor while it bakes Lighting Scenarios, so the controller does not switch them mid-bake. </summary>
+        public static bool PauseBakedLightingBlend { get; set; }
+
+        /// <summary>
+        /// True when Adaptive Probe Volumes are running with the current quality level and the scene has
+        /// baked data, so the controller blends Lighting Scenarios instead of relying on ambient light alone.
+        /// </summary>
+        public static bool BakedLightingAvailable
+        {
+            get
+            {
+                ProbeReferenceVolume probes = ProbeReferenceVolume.instance;
+                return probes.isInitialized && probes.currentBakingSet != null;
+            }
+        }
 
         /// <summary> Sets the time of day in hours. Values outside 0 to 24 wrap around. </summary>
         public void SetTime(float hours)
@@ -147,6 +184,7 @@ namespace ShaderFactory.CozyShaders
         {
             sunWasUp = null;
             wasNight = null;
+            nextBakedLightingUpdate = 0f;
             Apply();
         }
 
@@ -228,6 +266,71 @@ namespace ShaderFactory.CozyShaders
             SetShaderGlobals(look, sunDirection, moonDirection, daylight);
             Shader.SetGlobalFloat(SkyShaderProperties.TimeOfDay, timeOfDay);
             UpdateEvents(sunHeight);
+            UpdateBakedLighting(force: !Application.isPlaying);
+        }
+
+        /// <summary>
+        /// Blends the two baked Lighting Scenarios around the current time. Runs at most once per
+        /// <see cref="bakedLightingUpdateInterval"/> in Play mode, and on every change in Edit mode.
+        /// </summary>
+        public void UpdateBakedLighting(bool force)
+        {
+            if (PauseBakedLightingBlend || !blendBakedLighting || bakedLightingTimes == null || bakedLightingTimes.Count == 0 || !BakedLightingAvailable)
+            {
+                return;
+            }
+
+            if (!force && Time.unscaledTime < nextBakedLightingUpdate)
+            {
+                return;
+            }
+            nextBakedLightingUpdate = Time.unscaledTime + bakedLightingUpdateInterval;
+
+            if (!BakedLightingTime.FindBlend(bakedLightingTimes, timeOfDay, out BakedLightingTime from, out BakedLightingTime to, out float blend))
+            {
+                return;
+            }
+
+            ProbeReferenceVolume probes = ProbeReferenceVolume.instance;
+            ProbeVolumeBakingSet bakingSet = probes.currentBakingSet;
+            if (!IsBaked(bakingSet, from.scenario) || !IsBaked(bakingSet, to.scenario))
+            {
+                return;
+            }
+
+            // Switching the active scenario reloads probe data, so only do it when the time crosses a key.
+            if (probes.lightingScenario != from.scenario)
+            {
+                probes.lightingScenario = from.scenario;
+            }
+            probes.BlendLightingScenario(to.scenario, blend);
+        }
+
+        private static bool ContainsScenario(IReadOnlyList<string> scenarios, string scenario)
+        {
+            for (int i = 0; i < scenarios.Count; i++)
+            {
+                if (scenarios[i] == scenario)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private bool IsBaked(ProbeVolumeBakingSet bakingSet, string scenario)
+        {
+            bool baked = !string.IsNullOrEmpty(scenario)
+                         && ContainsScenario(bakingSet.lightingScenarios, scenario)
+                         && bakingSet.HasBakedData(scenario);
+
+            if (!baked && lastBakedLightingWarning != scenario)
+            {
+                lastBakedLightingWarning = scenario;
+                Debug.LogWarning($"Cozy Sky: the Lighting Scenario \"{scenario}\" is not baked yet. " +
+                                 "Press \"Bake Time of Day\" on the Sky Controller.", this);
+            }
+            return baked;
         }
 
         private SkyLook EvaluateLook()

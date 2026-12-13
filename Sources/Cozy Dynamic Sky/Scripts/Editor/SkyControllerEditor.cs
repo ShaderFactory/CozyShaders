@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace ShaderFactory.CozyShaders
 {
@@ -47,7 +48,79 @@ namespace ShaderFactory.CozyShaders
 
             serializedObject.ApplyModifiedProperties();
 
+            DrawBakedLighting(controller);
             DrawProfileSettings(controller);
+        }
+
+        public override bool RequiresConstantRepaint()
+        {
+            // Keep the bake progress line moving while a bake runs.
+            return SkyLightingBaker.IsBaking;
+        }
+
+        private void DrawBakedLighting(SkyController controller)
+        {
+            // Baking needs a scene; the prefab asset has none.
+            if (EditorUtility.IsPersistent(controller))
+            {
+                return;
+            }
+
+            EditorGUILayout.Space();
+            EditorGUILayout.LabelField("Baked Lighting by Time of Day", EditorStyles.boldLabel);
+
+            // Per platform: each quality level's URP asset decides whether baked scenarios are used.
+            // Levels without them (for example Mobile) light the scene with the profile's ambient light.
+            EditorGUILayout.LabelField("Use baked lighting on quality level:", EditorStyles.miniLabel);
+            string[] levels = QualitySettings.names;
+            int currentLevel = QualitySettings.GetQualityLevel();
+            for (int level = 0; level < levels.Length; level++)
+            {
+                RenderPipelineAsset pipeline = SkyLightingBaker.GetQualityLevelPipeline(level);
+                if (pipeline == null)
+                {
+                    continue;
+                }
+
+                bool uses = SkyLightingBaker.UsesBakedLighting(pipeline);
+                string label = $"{levels[level]}{(level == currentLevel ? " (current)" : "")}  ({pipeline.name})";
+                bool wanted = EditorGUILayout.ToggleLeft(label, uses);
+                if (wanted != uses)
+                {
+                    SkyLightingBaker.SetUsesBakedLighting(pipeline, wanted);
+                }
+            }
+
+            List<string> setupProblems = SkyLightingBaker.FindSetupProblems(controller);
+            if (setupProblems.Count > 0)
+            {
+                EditorGUILayout.HelpBox("Bake Time of Day will set these up first:\n" + string.Join("\n", setupProblems), MessageType.Info);
+            }
+            else
+            {
+                EditorGUILayout.HelpBox(SkyLightingBaker.DescribeBakedScenarios(controller), MessageType.None);
+            }
+
+            using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode))
+            {
+                if (SkyLightingBaker.IsBaking)
+                {
+                    if (GUILayout.Button("Cancel Bake"))
+                    {
+                        SkyLightingBaker.Cancel();
+                    }
+                }
+                else if (GUILayout.Button(new GUIContent("Bake Time of Day",
+                             "Bakes one Lighting Scenario for each time of day above. The direct sun stays realtime.")))
+                {
+                    SkyLightingBaker.BakeTimeOfDay(controller);
+                }
+            }
+
+            if (!string.IsNullOrEmpty(SkyLightingBaker.Status))
+            {
+                EditorGUILayout.LabelField(SkyLightingBaker.Status, EditorStyles.wordWrappedMiniLabel);
+            }
         }
 
         private void DrawProblems(SkyController controller)

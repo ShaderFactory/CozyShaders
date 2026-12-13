@@ -36,6 +36,10 @@ com.shaderfactory.cozyshaders
   to let the day run by itself while testing.
 - Sunrise, Sunset, Night Start and Night End events (in the Inspector and as C# events) let things like
   street lights switch on and off.
+- **Baked lighting by time of day:** press **Bake Time of Day** in the Sky Controller Inspector. It sets up
+  Adaptive Probe Volumes and bakes one Lighting Scenario per listed hour (Night, Morning, Afternoon,
+  Sunset by default). The controller then blends the two scenarios around the current time; the direct
+  sun stays realtime. Untick a quality level (for example Mobile) to keep it on ambient light only.
 - Other shaders can follow the sky by reading the global values in `SkyShaderProperties`
   (for example `_CozyTimeOfDay`, `_CozyDaylight`, `_CozySunDirection`, `_CozyFogColor`).
 

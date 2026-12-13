@@ -1,0 +1,20 @@
+{
+    "name": "shaderfactory.cozyshaders.editor",
+    "rootNamespace": "ShaderFactory.CozyShaders",
+    "references": [
+        "shaderfactory.cozyshaders",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Core.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
