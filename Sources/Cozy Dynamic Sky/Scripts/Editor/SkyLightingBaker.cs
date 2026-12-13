@@ -119,6 +119,12 @@ namespace ShaderFactory.CozyShaders
                 problems.Add("Lighting Settings need Baked Global Illumination on and Mixed Lighting Mode \"Baked Indirect\".");
             }
 
+            int lightmapped = FindLightmapReceivers(controller.gameObject.scene).Count;
+            if (lightmapped > 0)
+            {
+                problems.Add($"{lightmapped} static renderer(s) receive Global Illumination from lightmaps, so they ignore the probes. They should use Light Probes.");
+            }
+
             if (!IsMixed(controller.SunLight) || !IsMixed(controller.MoonLight))
             {
                 problems.Add("The sun and moon lights should be Mixed, so their bounced light is baked while their direct light stays realtime.");
@@ -206,6 +212,15 @@ namespace ShaderFactory.CozyShaders
 
             MakeMixed(controller.SunLight);
             MakeMixed(controller.MoonLight);
+
+            // Static renderers default to lightmaps, which bake one time of day and ignore the probes.
+            // With Light Probes they read the Adaptive Probe Volume, so the blended scenarios reach them.
+            foreach (MeshRenderer renderer in FindLightmapReceivers(scene))
+            {
+                Undo.RecordObject(renderer, "Receive GI from Light Probes");
+                renderer.receiveGI = ReceiveGI.LightProbes;
+                EditorUtility.SetDirty(renderer);
+            }
 
             ProbeVolumeBakingSet bakingSet = FindBakingSet(scene);
             if (bakingSet == null)
@@ -508,6 +523,28 @@ namespace ShaderFactory.CozyShaders
                 target.Release();
                 Object.DestroyImmediate(target);
             }
+        }
+
+        /// <summary> Static renderers in the scene that take their Global Illumination from lightmaps. </summary>
+        private static List<MeshRenderer> FindLightmapReceivers(Scene scene)
+        {
+            List<MeshRenderer> renderers = new List<MeshRenderer>();
+            if (!scene.IsValid() || !scene.isLoaded)
+            {
+                return renderers;
+            }
+            foreach (GameObject root in scene.GetRootGameObjects())
+            {
+                foreach (MeshRenderer renderer in root.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    bool contributesGI = GameObjectUtility.GetStaticEditorFlags(renderer.gameObject).HasFlag(StaticEditorFlags.ContributeGI);
+                    if (contributesGI && renderer.receiveGI == ReceiveGI.Lightmaps)
+                    {
+                        renderers.Add(renderer);
+                    }
+                }
+            }
+            return renderers;
         }
 
         private static bool IsMixed(Light light)
