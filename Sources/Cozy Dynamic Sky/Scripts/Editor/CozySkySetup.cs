@@ -34,13 +34,23 @@ namespace ShaderFactory.CozyShaders
         [MenuItem("GameObject/Cozy Shaders/Cozy Sky", false, 10)]
         private static void CreateFromMenu(MenuCommand command)
         {
+            CreateSkyAskingUser(command.context as GameObject);
+        }
+
+        /// <summary>
+        /// Creates the Cozy Sky the way the GameObject menu does: if the scene already has one it is
+        /// selected instead, and an existing directional light can be reused or replaced. Returns the
+        /// new controller, or null when the user cancels or the scene already had a sky.
+        /// </summary>
+        public static SkyController CreateSkyAskingUser(GameObject parent)
+        {
             SkyController existing = Object.FindAnyObjectByType<SkyController>(FindObjectsInactive.Include);
             if (existing != null)
             {
                 EditorUtility.DisplayDialog(RootName, $"This scene already has a Cozy Sky on \"{existing.name}\".", "OK");
                 Selection.activeObject = existing.gameObject;
                 EditorGUIUtility.PingObject(existing.gameObject);
-                return;
+                return null;
             }
 
             Light reuseAsSun = null;
@@ -57,7 +67,7 @@ namespace ShaderFactory.CozyShaders
 
                 if (choice == 1)
                 {
-                    return;
+                    return null;
                 }
 
                 if (choice == 0)
@@ -73,8 +83,9 @@ namespace ShaderFactory.CozyShaders
             }
 
             SkyController controller = CreateSky(reuseAsSun);
-            GameObjectUtility.SetParentAndAlign(controller.gameObject, command.context as GameObject);
+            GameObjectUtility.SetParentAndAlign(controller.gameObject, parent);
             Selection.activeObject = controller.gameObject;
+            return controller;
         }
 
         /// <summary>

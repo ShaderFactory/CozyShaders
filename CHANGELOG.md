@@ -3,6 +3,12 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.6.1] - 2026-12-13
+
+### Changed
+- When the scene has no Sky Controller, the Cozy Time of Day overlay shows a "Create Cozy Sky" button that
+  runs the same setup as GameObject > Cozy Shaders > Cozy Sky.
+
 ## [0.6.0] - 2026-12-13
 
 ### Added

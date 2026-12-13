@@ -23,7 +23,7 @@ namespace ShaderFactory.CozyShaders
         private SerializedObject serializedController;
         private Slider slider;
         private Label timeLabel;
-        private Label missingLabel;
+        private Button createSkyButton;
 
         public override VisualElement CreatePanelContent()
         {
@@ -46,8 +46,10 @@ namespace ShaderFactory.CozyShaders
 
             root.Add(row);
 
-            missingLabel = new Label("No Sky Controller in the open scenes.");
-            root.Add(missingLabel);
+            // Without a sky in the scene the slider has nothing to drive, so offer the same setup as
+            // GameObject > Cozy Shaders > Cozy Sky.
+            createSkyButton = new Button(CreateSky) { text = "Create Cozy Sky" };
+            root.Add(createSkyButton);
 
             // The time also changes from the Inspector and, in Play mode, on its own, so the slider
             // follows the controller instead of only writing to it.
@@ -66,7 +68,7 @@ namespace ShaderFactory.CozyShaders
 
             bool hasController = controller != null;
             slider.SetEnabled(hasController);
-            missingLabel.style.display = hasController ? DisplayStyle.None : DisplayStyle.Flex;
+            createSkyButton.style.display = hasController ? DisplayStyle.None : DisplayStyle.Flex;
 
             if (!hasController)
             {
@@ -77,6 +79,18 @@ namespace ShaderFactory.CozyShaders
             float hours = controller.TimeOfDay;
             slider.SetValueWithoutNotify(hours);
             timeLabel.text = FormatHours(hours);
+        }
+
+        private void CreateSky()
+        {
+            SkyController created = CozySkySetup.CreateSkyAskingUser(null);
+            if (created != null)
+            {
+                controller = created;
+                serializedController = new SerializedObject(created);
+            }
+
+            Refresh();
         }
 
         private void SetTime(float hours)
