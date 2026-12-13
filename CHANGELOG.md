@@ -3,6 +3,13 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.7.0] - 2026-12-13
+
+### Changed
+- Ambient Occlusion Darkness now reads as a multiplier: 0 turns the baked occlusion off, 1 shows it as baked
+  (the new default), 2 makes it twice as dark. Before, 0 meant "as baked", so a saved value now looks one step
+  lighter; raise it by 1 to keep the old look. Scenes without a Sky Controller still show the occlusion as baked.
+
 ## [0.6.1] - 2026-12-13
 
 ### Changed
