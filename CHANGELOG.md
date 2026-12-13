@@ -3,6 +3,13 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.5.1] - 2026-12-13
+
+### Fixed
+- Cozy Lit Behaviour (used by Cozy Surface Composite) no longer cuts a straight line through the specular
+  highlight. The normal map was turned from tangent to world space as a plain direction, which ignores the
+  mesh's bitangent sign, so the lighting normal flipped across UV seams. It is now transformed as a normal.
+
 ## [0.5.0] - 2026-12-13
 
 ### Added
