@@ -101,6 +101,20 @@ namespace ShaderFactory.CozyShaders
                 EditorGUILayout.HelpBox(SkyLightingBaker.DescribeBakedScenarios(controller), MessageType.None);
             }
 
+            // Live readout of what the probes are blending right now, so it is easy to see that it follows the time.
+            ProbeReferenceVolume probes = ProbeReferenceVolume.instance;
+            if (SkyController.BakedLightingAvailable && !string.IsNullOrEmpty(probes.lightingScenario))
+            {
+                string blendText = string.IsNullOrEmpty(probes.otherScenario)
+                    ? $"Showing now: {probes.lightingScenario}"
+                    : $"Showing now: {probes.lightingScenario} → {probes.otherScenario} ({probes.scenarioBlendingFactor:P0})";
+                EditorGUILayout.LabelField(blendText, EditorStyles.miniBoldLabel);
+            }
+            else
+            {
+                EditorGUILayout.LabelField("Showing now: ambient light only (the current quality level does not use baked lighting).", EditorStyles.wordWrappedMiniLabel);
+            }
+
             using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode))
             {
                 if (SkyLightingBaker.IsBaking)
