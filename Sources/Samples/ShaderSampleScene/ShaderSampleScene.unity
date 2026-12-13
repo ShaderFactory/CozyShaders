@@ -4181,6 +4181,7 @@ MonoBehaviour:
   fogLuminosity: 0.739
   fogWashOut: 0.18
   sunIntensity: 1
+  driveLightingFromGradients: 1
   DayNightRatio: 0.20752123
   fogGradient:
     serializedVersion: 2

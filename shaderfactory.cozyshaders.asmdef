@@ -1,6 +1,6 @@
 {
-    "name": "shaderfactory.dynamicsky",
-    "rootNamespace": "ShaderFactory.DynamicSky",
+    "name": "shaderfactory.cozyshaders",
+    "rootNamespace": "ShaderFactory.CozyShaders",
     "references": [],
     "includePlatforms": [],
     "excludePlatforms": [],

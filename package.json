@@ -1,8 +1,8 @@
 {
   "name": "com.shaderfactory.cozyshaders",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "displayName": "Cozy Shaders",
-  "description": "Stylized URP shaders for sky, surfaces and lighting, including the Cozy Dynamic Sky and Cozy Surface Composite.",
+  "description": "Stylized URP shaders for sky, terrain, water and surfaces, including the Cozy Dynamic Sky, Cozy Surface Composite, a master lit shader, a terrain shader, water and triplanar shaders.",
   "unity": "6000.2",
   "unityRelease": "0b5",
   "documentationUrl": "https://github.com/RodrigoCGGomes/QuietFallsDocumentation",
