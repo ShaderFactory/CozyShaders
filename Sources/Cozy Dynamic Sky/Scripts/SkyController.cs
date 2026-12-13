@@ -98,6 +98,12 @@ namespace ShaderFactory.CozyShaders
         /// <summary> The look applied on the last update, after any profile blend. </summary>
         public SkyLook CurrentLook { get; private set; }
 
+        /// <summary>
+        /// While true, no Sky Controller changes the ambient light. The ambient occlusion bake sets a plain
+        /// white sky and needs it to stay white until the bake is done.
+        /// </summary>
+        public static bool HoldAmbientLight { get; set; }
+
         /// <summary> Sets the time of day in hours. Values outside 0 to 24 wrap around. </summary>
         public void SetTime(float hours)
         {
@@ -211,7 +217,7 @@ namespace ShaderFactory.CozyShaders
                 RenderSettings.sun = mainLight;
             }
 
-            if (driveAmbientLight)
+            if (driveAmbientLight && !HoldAmbientLight)
             {
                 RenderSettings.ambientMode = AmbientMode.Trilight;
                 RenderSettings.ambientSkyColor = look.ambientSkyColor;

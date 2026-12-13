@@ -12,6 +12,8 @@ All notable changes to Cozy Shaders are recorded here. The package follows
 - The button sets up what is missing first: Lighting Settings with Baked Global Illumination (non-directional
   lightmaps), Realtime sun and moon, static renderers receiving GI from Lightmaps, and Light Probe Groups
   instead of Adaptive Probe Volumes on the current URP asset. It puts the sky's ambient light back afterwards.
+- `SkyController.HoldAmbientLight`: while true, Sky Controllers leave the ambient light alone. The bake uses it so
+  the white sky stays white (and the scene does not flicker) until the bake is done.
 
 ### Changed
 - `CozyLitBehaviour` (so `CozySurfaceComposite`): on lightmapped objects the ambient light is now the live

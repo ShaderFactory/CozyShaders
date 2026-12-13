@@ -202,8 +202,6 @@ namespace ShaderFactory.CozyShaders
             {
                 if (Lightmapping.isRunning)
                 {
-                    // Keep the white sky in case the Sky Controller applies its own colours during the bake.
-                    ApplyWhiteSky();
                     return;
                 }
                 Finish(LightmapSettings.lightmaps.Length > 0
@@ -212,7 +210,9 @@ namespace ShaderFactory.CozyShaders
                 return;
             }
 
-            // A plain white sky: the lightmap then holds sky visibility (0 to 1) and no colour.
+            // A plain white sky: the lightmap then holds sky visibility (0 to 1) and no colour. The Sky
+            // Controller is told to leave it alone, or it would put its colours back on the next repaint.
+            SkyController.HoldAmbientLight = true;
             ApplyWhiteSky();
             Status = "Baking ambient occlusion...";
             if (!Lightmapping.BakeAsync())
@@ -238,6 +238,7 @@ namespace ShaderFactory.CozyShaders
             Status = message;
             Debug.Log("Cozy Sky: " + message);
 
+            SkyController.HoldAmbientLight = false;
             if (finished == null)
             {
                 return;
