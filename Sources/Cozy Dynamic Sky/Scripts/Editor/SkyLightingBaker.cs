@@ -62,6 +62,10 @@ namespace ShaderFactory.CozyShaders
             {
                 problems.Add("Lighting Settings need Baked Global Illumination on.");
             }
+            else if (settings.maxBounces > 1)
+            {
+                problems.Add("Lighting Settings bounce light (Max Bounces above 1), which tints the occlusion.");
+            }
 
             int probeReceivers = FindStaticRenderers(scene, ReceiveGI.LightProbes).Count;
             if (probeReceivers > 0)
@@ -121,6 +125,9 @@ namespace ShaderFactory.CozyShaders
             settings.realtimeGI = false;
             // The lightmap only holds a brightness, so direction data would be wasted memory.
             settings.directionalityMode = LightmapsMode.NonDirectional;
+            // One bounce is the sky light reaching a surface. A second bounce would carry light reflected off
+            // coloured surfaces and tint the occlusion.
+            settings.maxBounces = 1;
             EditorUtility.SetDirty(settings);
 
             MakeRealtime(controller.SunLight);

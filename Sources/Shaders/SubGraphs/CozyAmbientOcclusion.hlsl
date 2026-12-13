@@ -11,7 +11,9 @@ float _CozyAmbientOcclusionSpread;
 
 void CozyDarkenOcclusion_float(float3 Occlusion, out float3 Out)
 {
-    float3 spread = pow(max(Occlusion, 0.0), 1.0 + max(_CozyAmbientOcclusionSpread, 0.0));
+    // Use the brightness only: any tint left in the lightmap would be exaggerated by Darkness.
+    float visibility = dot(max(Occlusion, 0.0), float3(0.2126, 0.7152, 0.0722));
+    float3 spread = pow(visibility.xxx, 1.0 + max(_CozyAmbientOcclusionSpread, 0.0));
     Out = saturate(1.0 - (1.0 - spread) * (1.0 + max(_CozyAmbientOcclusionDarkness, 0.0)));
 }
 
