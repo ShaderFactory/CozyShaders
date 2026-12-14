@@ -3,6 +3,22 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.11.0] - 2026-12-14
+
+### Added
+- Sub graphs shared by the surface shaders: **Cozy Lighting** (the Cozy light: albedo, normal, roughness,
+  metallic and occlusion in, lit color out, with additional lights and fog), **Cozy Sample Layer**,
+  **Cozy Height Blend**, **Cozy Object Detail** and **Cozy Gradient**.
+- **Cozy Surface Composite**, a new shader for layered assets: Layer 1, Layer 2 blended by vertex color R
+  along the height maps (keyword), an object bake map on UV1 (keyword), a vertical gradient and macro variation.
+
+### Changed
+- The old Cozy Surface Composite is now **Cozy Surface** (same GUID and property references, so materials
+  keep their values), built from Cozy Sample Layer and Cozy Lighting.
+- Texture AO (Occlusion) now darkens the ambient light too, also with a lightmap.
+
+### Removed
+- `CozyLitBehaviour` sub graph, replaced by Cozy Lighting.
 ## [0.10.1] - 2026-12-13
 
 ### Fixed
