@@ -1,6 +1,6 @@
 {
   "name": "com.shaderfactory.cozyshaders",
-  "version": "0.12.0",
+  "version": "0.12.1",
   "displayName": "Cozy Shaders",
   "description": "Stylized URP shaders for sky, terrain, water and surfaces, including the Cozy Dynamic Sky, Cozy Surface (simple material) and Cozy Surface Composite (layered assets) built on shared sub graphs, a master lit shader, a terrain shader, water and triplanar shaders.",
   "unity": "6000.2",

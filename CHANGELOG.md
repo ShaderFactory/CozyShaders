@@ -3,6 +3,12 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.12.1] - 2026-12-15
+
+### Changed
+- Sky Controller **Spread** (baked ambient occlusion) goes down to -0.95: below 0 the shading pulls back tight
+  into corners instead of only spreading out.
+
 ## [0.12.0] - 2026-12-15
 
 ### Added

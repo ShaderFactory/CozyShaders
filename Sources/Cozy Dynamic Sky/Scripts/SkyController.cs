@@ -52,8 +52,8 @@ namespace ShaderFactory.CozyShaders
         [Tooltip("How dark the baked occlusion is in the Cozy shaders. 0 turns it off, 1 shows it as baked, 2 makes it twice as dark, and so on.")]
         [Range(0f, 4f)]
         [SerializeField] private float ambientOcclusionDarkness = 1f;
-        [Tooltip("How far the shading reaches out from corners and contact points. 0 keeps the baked size.")]
-        [Range(0f, 4f)]
+        [Tooltip("How far the shading reaches out from corners and contact points. 0 keeps the baked size; below 0 pulls it tight into the corners, above 0 spreads it out.")]
+        [Range(-0.95f, 4f)]
         [SerializeField] private float ambientOcclusionSpread = 0f;
         [Tooltip("How much the baked occlusion also darkens direct sunlight. 0 darkens only the sky light (physically correct); 1 keeps corners dark even in full sun, for a painted look.")]
         [Range(0f, 1f)]
