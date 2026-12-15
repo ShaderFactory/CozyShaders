@@ -3,6 +3,12 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.13.0] - 2026-12-15
+
+### Changed
+- The **Cozy Time of Day** overlay is split into two sections: **Time of Day**, with preset buttons (0%, 25%,
+  Noon, 75%, 100%) above the slider, and **Ambient Occlusion**, with Darkness, Spread and the Bake button.
+
 ## [0.12.1] - 2026-12-15
 
 ### Changed
