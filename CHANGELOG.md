@@ -3,6 +3,13 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.12.0] - 2026-12-15
+
+### Added
+- The **Cozy Time of Day** Scene view overlay also has the baked ambient occlusion: an **AO** darkness slider
+  and the **Bake Ambient Occlusion** button (Cancel while baking, with the bake status), the same as in the
+  Sky Controller Inspector.
+
 ## [0.11.0] - 2026-12-14
 
 ### Added
