@@ -43,6 +43,8 @@ namespace ShaderFactory.CozyShaders
         public static readonly int AmbientOcclusionDarkness = Shader.PropertyToID("_CozyAmbientOcclusionDarkness");
         /// <summary> How far shading reaches out from corners: the occlusion is raised to the power 1 + this value. </summary>
         public static readonly int AmbientOcclusionSpread = Shader.PropertyToID("_CozyAmbientOcclusionSpread");
+        /// <summary> Color of the baked night lights (the lightmap's green channel), already faded by the hour. Black turns them off. </summary>
+        public static readonly int NightLights = Shader.PropertyToID("_CozyNightLights");
         /// <summary> 0 to 1: how much of the occlusion also darkens direct sunlight. </summary>
         public static readonly int AmbientOcclusionOnSunlight = Shader.PropertyToID("_CozyAmbientOcclusionOnSunlight");
     }

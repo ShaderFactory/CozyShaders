@@ -20,8 +20,10 @@ com.shaderfactory.cozyshaders
 > in the same project, or the two copies will clash.
 
 ## 📝 How to use
-- In the folder you want to create your material in: Right click, go to  **'Create > Shader Factory > Cozy Surface Material'**.
-- This creates a material that uses the Cozy Surface Composite shader.
+- In the folder you want to create your material in: Right click, go to  **'Create > Shader Factory > Cozy Lit Material'**.
+- This creates a material that uses the Cozy Lit shader.
+- Models you import (FBX, OBJ, ...) get Cozy Lit materials automatically. To convert models imported
+  before, use **Tools > Shader Factory > Reimport Models as Cozy Lit**.
 
 ### ☀️ Cozy Sky (day and night)
 - Pick **GameObject > Cozy Shaders > Cozy Sky**. This adds a "Cozy Sky" object with a Sky Controller and
@@ -42,6 +44,9 @@ com.shaderfactory.cozyshaders
   Controller Inspector. It bakes lightmaps that hold only how much sky each spot sees; the Cozy shaders
   tint them with the sky at the current time, and nothing bounces. Meshes need lightmap UVs (Generate
   Lightmap UVs in the model import settings). Bake again after moving static objects.
+- **Night lights:** add **Cozy Night Light** to a lamp (such as a street light). The AO bake also bakes its
+  light, and the Cozy shaders show it only between the Sky Controller's Night Lights hours, in its Night
+  Light Color. It costs nothing at runtime.
 - Other shaders can follow the sky by reading the global values in `SkyShaderProperties`
   (for example `_CozyTimeOfDay`, `_CozyDaylight`, `_CozySunDirection`, `_CozyFogColor`).
 
@@ -67,7 +72,7 @@ Here is a list with brief descriptions of the shaders.
   GitHub because Unity packages cannot depend on Git packages. These Cozy graphs still use its sub-graphs:
   - `CozyLitBehaviour` (and the numbered copies): Main Light Diffuse, Main Light Shadows, Main Light
     Specular Highlights, Mix Fog, Sample Shadowmask.
-  - `CozySurfaceComposite`: Additional Lights.
+  - `Cozy Lit`: Additional Lights.
   - `MasterLitSubGraph`, `MasterShader`, `MasterShader_WithBakedLighting`, `MasterShader_Terrain`: Main Light,
     Main Light Diffuse, Main Light Shadows, Main Light Specular Highlights, Mix Fog, Ambient SampleSH.
 

@@ -8,20 +8,17 @@ using UnityEngine;
 namespace ShaderFactory.CozyShaders
 {
     /// <summary>
-    /// Adds "Create > Shader Factory > Cozy Surface Material" to the Project window.
+    /// Adds "Create > Shader Factory > Cozy Lit Material" to the Project window.
     /// </summary>
     public static class CustomMaterialMenu
     {
-        // Shader Graph names a shader "<graph path>/<file name>". The graph's path is "Cozy Shaders".
-        private const string SurfaceShaderName = "Cozy Shaders/CozySurfaceComposite";
-
-        [MenuItem("Assets/Create/Shader Factory/Cozy Surface Material", false, 10)]
+        [MenuItem("Assets/Create/Shader Factory/Cozy Lit Material", false, 10)]
         public static void CreateCustomMaterial()
         {
-            Shader shader = Shader.Find(SurfaceShaderName);
+            Shader shader = CozyLitShader.Find();
             if (shader == null)
             {
-                Debug.LogError($"Shader '{SurfaceShaderName}' not found!");
+                Debug.LogError($"Shader '{CozyLitShader.ShaderName}' not found!");
                 return;
             }
 
@@ -42,7 +39,7 @@ namespace ShaderFactory.CozyShaders
                 }
             }
 
-            string materialPath = AssetDatabase.GenerateUniqueAssetPath(folder + "/New Cozy Surface Composite Material.mat");
+            string materialPath = AssetDatabase.GenerateUniqueAssetPath(folder + "/New Cozy Lit Material.mat");
 
             AssetDatabase.CreateAsset(material, materialPath);
             AssetDatabase.SaveAssets();

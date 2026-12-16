@@ -59,6 +59,20 @@ namespace ShaderFactory.CozyShaders
         [Range(0f, 1f)]
         [SerializeField] private float ambientOcclusionOnSunlight = 1f;
 
+        [Header("Night lights")]
+        [Tooltip("Color and strength of the lights marked with Cozy Night Light, such as street lamps. They are baked with the ambient occlusion and only shown between the hours below.")]
+        [ColorUsage(false, true)]
+        [SerializeField] private Color nightLightColor = new Color(1f, 0.72f, 0.4f);
+        [Tooltip("Hour the night lights switch on.")]
+        [Range(0f, HoursPerDay)]
+        [SerializeField] private float nightLightsOnHour = 18.5f;
+        [Tooltip("Hour the night lights switch off.")]
+        [Range(0f, HoursPerDay)]
+        [SerializeField] private float nightLightsOffHour = 5.5f;
+        [Tooltip("Hours the lights take to fade in and out. 0 switches them at once.")]
+        [Range(0f, 2f)]
+        [SerializeField] private float nightLightsFadeHours = 0.25f;
+
         [Header("Auto cycle (Play mode only)")]
         [Tooltip("Advance the time by itself. Leave it off when a game clock calls SetTime.")]
         [SerializeField] private bool autoCycle = false;
@@ -249,6 +263,7 @@ namespace ShaderFactory.CozyShaders
             Shader.SetGlobalFloat(SkyShaderProperties.AmbientOcclusionDarkness, ambientOcclusionDarkness - 1f);
             Shader.SetGlobalFloat(SkyShaderProperties.AmbientOcclusionSpread, ambientOcclusionSpread);
             Shader.SetGlobalFloat(SkyShaderProperties.AmbientOcclusionOnSunlight, ambientOcclusionOnSunlight);
+            Shader.SetGlobalColor(SkyShaderProperties.NightLights, nightLightColor * NightLightsAmount());
             UpdateEvents(sunHeight);
         }
 
@@ -368,6 +383,25 @@ namespace ShaderFactory.CozyShaders
             const float fadeStart = -0.02f;
             const float fadeEnd = 0.2f;
             return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(fadeStart, fadeEnd, height));
+        }
+
+        /// <summary> 0 to 1: how far the night lights are switched on at the current time. </summary>
+        public float NightLightsAmount()
+        {
+            // Hours since the lights switched on, and how long they stay on; both wrap past midnight.
+            float sinceOn = Mathf.Repeat(timeOfDay - nightLightsOnHour, HoursPerDay);
+            float onFor = Mathf.Repeat(nightLightsOffHour - nightLightsOnHour, HoursPerDay);
+            if (sinceOn > onFor)
+            {
+                return 0f;
+            }
+            if (nightLightsFadeHours <= 0f)
+            {
+                return 1f;
+            }
+            float fadeIn = Mathf.Clamp01(sinceOn / nightLightsFadeHours);
+            float fadeOut = Mathf.Clamp01((onFor - sinceOn) / nightLightsFadeHours);
+            return Mathf.SmoothStep(0f, 1f, Mathf.Min(fadeIn, fadeOut));
         }
 
         private static float WrapHours(float hours)

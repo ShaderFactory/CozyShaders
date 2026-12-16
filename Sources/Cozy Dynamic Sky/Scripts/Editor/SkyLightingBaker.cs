@@ -15,6 +15,10 @@ namespace ShaderFactory.CozyShaders
     /// under a roof gets close to 0. The Cozy shaders (CozyLitBehaviour) multiply that by the live ambient
     /// colours the Sky Controller sets, so shaded spots stay darker while their colour follows the time of
     /// day. Nothing bounces, and the sun and moon stay Realtime lights.
+    ///
+    /// The sky is baked pure red, so the occlusion lives in the red channel. Lights marked with
+    /// <see cref="CozyNightLight"/> (street lamps) are baked pure green at the same time, which keeps them in
+    /// the green channel: the shaders add that, in the Sky Controller's night light color, only at night.
     /// </summary>
     public static class SkyLightingBaker
     {
@@ -31,12 +35,26 @@ namespace ShaderFactory.CozyShaders
         {
             public SkyController controller;
             public bool started;
+            // BakeAsync can return before the bake shows as running, so the bake only counts as done
+            // once it has been seen running (or never started within a few seconds).
+            public bool seenRunning;
+            public double startedAt;
             public int framesToWait;
 
             // Render settings the bake replaces with a white sky, put back afterwards.
             public AmbientMode ambientMode;
             public Color ambientLight;
             public float ambientIntensity;
+
+            // Night lights are baked green for the bake only; their own colors are put back afterwards.
+            public List<(Light lamp, Color color)> nightLights = new List<(Light lamp, Color color)>();
+
+            // The lightmapper drops a terrain whose material is not Terrain-compatible ("Instance with no
+            // materials was removed from light baking input"). During the bake those terrains get URP's
+            // Terrain Lit material; their own material is put back afterwards. The lightmap does not depend
+            // on the material, only on the shape, so the Cozy terrain shader reads it as usual.
+            public List<(Terrain terrain, Material material)> terrainMaterials = new List<(Terrain terrain, Material material)>();
+            public Material bakeTerrainMaterial;
         }
 
         private static BakeState bake;
@@ -71,6 +89,19 @@ namespace ShaderFactory.CozyShaders
             if (probeReceivers > 0)
             {
                 problems.Add($"{probeReceivers} static renderer(s) receive Global Illumination from Light Probes. They should use Lightmaps.");
+            }
+
+            // Terrains are baked like any static object, but only when they are marked Contribute GI.
+            int skippedTerrains = FindTerrainsWithoutGI(scene).Count;
+            if (skippedTerrains > 0)
+            {
+                problems.Add($"{skippedTerrains} terrain(s) are not Static (Contribute GI), so they get no ambient occlusion. Baking sets that up.");
+            }
+
+            int strayLights = CountStrayBakedLights(scene, controller);
+            if (strayLights > 0)
+            {
+                problems.Add($"{strayLights} Baked or Mixed light(s) without Cozy Night Light would mix into the occlusion. Add Cozy Night Light to them or make them Realtime.");
             }
 
             if (IsBaked(controller.SunLight) || IsBaked(controller.MoonLight))
@@ -138,6 +169,32 @@ namespace ShaderFactory.CozyShaders
                 Undo.RecordObject(renderer, "Receive GI from Lightmaps");
                 renderer.receiveGI = ReceiveGI.Lightmaps;
                 EditorUtility.SetDirty(renderer);
+            }
+
+            // Terrains only get a lightmap when they contribute to Global Illumination.
+            foreach (Terrain terrain in FindTerrainsWithoutGI(scene))
+            {
+                GameObject terrainObject = terrain.gameObject;
+                Undo.RecordObject(terrainObject, "Contribute GI");
+                StaticEditorFlags flags = GameObjectUtility.GetStaticEditorFlags(terrainObject);
+                GameObjectUtility.SetStaticEditorFlags(terrainObject, flags | StaticEditorFlags.ContributeGI);
+            }
+
+            // The lightmapper skips a terrain whose heightmap or holes were changed on the GPU and not read
+            // back ("Terrain excluded from bake ... texture is dirty"), which terrain importers can leave behind.
+            foreach (GameObject root in scene.GetRootGameObjects())
+            {
+                foreach (Terrain terrain in root.GetComponentsInChildren<Terrain>(true))
+                {
+                    TerrainData data = terrain.terrainData;
+                    if (data == null)
+                    {
+                        continue;
+                    }
+                    data.SyncHeightmap();
+                    data.SyncTexture(TerrainData.HolesTextureName);
+                    EditorUtility.SetDirty(data);
+                }
             }
 
             EditorSceneManager.MarkSceneDirty(scene);
@@ -209,6 +266,11 @@ namespace ShaderFactory.CozyShaders
             {
                 if (Lightmapping.isRunning)
                 {
+                    bake.seenRunning = true;
+                    return;
+                }
+                if (!bake.seenRunning && EditorApplication.timeSinceStartup - bake.startedAt < 10.0)
+                {
                     return;
                 }
                 Finish(LightmapSettings.lightmaps.Length > 0
@@ -217,10 +279,16 @@ namespace ShaderFactory.CozyShaders
                 return;
             }
 
-            // A plain white sky: the lightmap then holds sky visibility (0 to 1) and no colour. The Sky
-            // Controller is told to leave it alone, or it would put its colours back on the next repaint.
+            // A plain red sky: the red channel then holds sky visibility (0 to 1). The Sky Controller is told
+            // to leave it alone, or it would put its colours back on the next repaint. Night lights go green.
             SkyController.HoldAmbientLight = true;
-            ApplyWhiteSky();
+            ApplyBakeSky();
+            PrepareNightLights(bake);
+            PrepareTerrains(bake);
+            // The bake-only changes must never be saved: a script reload would lose track of them, and a
+            // save would store the temporary terrain material as a missing one (the terrain turns pink).
+            AssemblyReloadEvents.beforeAssemblyReload += OnBeforeAssemblyReload;
+            EditorSceneManager.sceneSaving += OnSceneSaving;
             Status = "Baking ambient occlusion...";
             if (!Lightmapping.BakeAsync())
             {
@@ -228,18 +296,104 @@ namespace ShaderFactory.CozyShaders
                 return;
             }
             bake.started = true;
+            bake.startedAt = EditorApplication.timeSinceStartup;
         }
 
-        private static void ApplyWhiteSky()
+        private static void ApplyBakeSky()
         {
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = Color.white;
+            RenderSettings.ambientLight = Color.red;
             RenderSettings.ambientIntensity = 1f;
+        }
+
+        private static void PrepareTerrains(BakeState state)
+        {
+            Shader terrainLit = Shader.Find("Universal Render Pipeline/Terrain/Lit");
+            if (terrainLit == null)
+            {
+                return;
+            }
+            foreach (GameObject root in state.controller.gameObject.scene.GetRootGameObjects())
+            {
+                foreach (Terrain terrain in root.GetComponentsInChildren<Terrain>(false))
+                {
+                    Material material = terrain.materialTemplate;
+                    if (material != null && material.GetTag("TerrainCompatible", false) == "True")
+                    {
+                        continue;
+                    }
+                    if (state.bakeTerrainMaterial == null)
+                    {
+                        state.bakeTerrainMaterial = new Material(terrainLit) { name = "Cozy Bake Terrain", hideFlags = HideFlags.DontSave };
+                    }
+                    state.terrainMaterials.Add((terrain, material));
+                    terrain.materialTemplate = state.bakeTerrainMaterial;
+                }
+            }
+        }
+
+        private static void PrepareNightLights(BakeState state)
+        {
+            foreach (GameObject root in state.controller.gameObject.scene.GetRootGameObjects())
+            {
+                foreach (CozyNightLight nightLight in root.GetComponentsInChildren<CozyNightLight>(false))
+                {
+                    if (!nightLight.TryGetComponent(out Light lamp))
+                    {
+                        continue;
+                    }
+                    state.nightLights.Add((lamp, lamp.color));
+                    lamp.lightmapBakeType = LightmapBakeType.Baked;
+                    lamp.color = Color.green;
+                }
+            }
+        }
+
+        /// <summary> Puts back the terrain materials and night light colors that the bake replaced. Safe to call twice. </summary>
+        private static void RestoreBakeChanges(BakeState state)
+        {
+            foreach ((Terrain terrain, Material material) in state.terrainMaterials)
+            {
+                if (terrain != null)
+                {
+                    terrain.materialTemplate = material;
+                }
+            }
+            state.terrainMaterials.Clear();
+            if (state.bakeTerrainMaterial != null)
+            {
+                Object.DestroyImmediate(state.bakeTerrainMaterial);
+                state.bakeTerrainMaterial = null;
+            }
+            foreach ((Light lamp, Color color) in state.nightLights)
+            {
+                if (lamp != null)
+                {
+                    lamp.color = color;
+                }
+            }
+            state.nightLights.Clear();
+        }
+
+        private static void OnBeforeAssemblyReload()
+        {
+            Cancel();
+        }
+
+        private static void OnSceneSaving(Scene scene, string path)
+        {
+            // The lightmapper reads the scene when the bake starts, so restoring early does not change it.
+            if (bake != null)
+            {
+                RestoreBakeChanges(bake);
+            }
         }
 
         private static void Finish(string message)
         {
             EditorApplication.update -= Tick;
+            AssemblyReloadEvents.beforeAssemblyReload -= OnBeforeAssemblyReload;
+            EditorSceneManager.sceneSaving -= OnSceneSaving;
             BakeState finished = bake;
             bake = null;
             Status = message;
@@ -254,6 +408,7 @@ namespace ShaderFactory.CozyShaders
             RenderSettings.ambientMode = finished.ambientMode;
             RenderSettings.ambientLight = finished.ambientLight;
             RenderSettings.ambientIntensity = finished.ambientIntensity;
+            RestoreBakeChanges(finished);
 
             if (finished.controller != null)
             {
@@ -278,6 +433,49 @@ namespace ShaderFactory.CozyShaders
         }
 
         /// <summary> Static (Contribute GI) renderers in the scene that take their Global Illumination from the given source. </summary>
+        /// <summary> Baked or Mixed lights other than the sun, moon and night lights: they would bake into every channel. </summary>
+        private static int CountStrayBakedLights(Scene scene, SkyController controller)
+        {
+            int count = 0;
+            if (!scene.IsValid() || !scene.isLoaded)
+            {
+                return count;
+            }
+            foreach (GameObject root in scene.GetRootGameObjects())
+            {
+                foreach (Light light in root.GetComponentsInChildren<Light>(false))
+                {
+                    bool isSky = light == controller.SunLight || light == controller.MoonLight;
+                    if (!isSky && light.enabled && light.lightmapBakeType != LightmapBakeType.Realtime && !light.TryGetComponent(out CozyNightLight _))
+                    {
+                        count++;
+                    }
+                }
+            }
+            return count;
+        }
+
+        private static List<Terrain> FindTerrainsWithoutGI(Scene scene)
+        {
+            List<Terrain> terrains = new List<Terrain>();
+            if (!scene.IsValid() || !scene.isLoaded)
+            {
+                return terrains;
+            }
+            foreach (GameObject root in scene.GetRootGameObjects())
+            {
+                foreach (Terrain terrain in root.GetComponentsInChildren<Terrain>(true))
+                {
+                    bool contributesGI = GameObjectUtility.GetStaticEditorFlags(terrain.gameObject).HasFlag(StaticEditorFlags.ContributeGI);
+                    if (!contributesGI)
+                    {
+                        terrains.Add(terrain);
+                    }
+                }
+            }
+            return terrains;
+        }
+
         private static List<MeshRenderer> FindStaticRenderers(Scene scene, ReceiveGI source)
         {
             List<MeshRenderer> renderers = new List<MeshRenderer>();

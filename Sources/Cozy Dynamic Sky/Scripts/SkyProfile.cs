@@ -71,7 +71,11 @@ namespace ShaderFactory.CozyShaders
         public SkyLook Evaluate(float timeOfDayHours)
         {
             // Gradients run from 0 (midnight) to 1 (the next midnight).
-            float dayFraction = Mathf.Repeat(timeOfDayHours, SkyController.HoursPerDay) / SkyController.HoursPerDay;
+            // Exactly 24:00 is the end of the day, so it reads the end of the gradients (the same as 23:59)
+            // instead of wrapping to their start, which made the look jump at the end of the slider.
+            float dayFraction = timeOfDayHours == SkyController.HoursPerDay
+                ? 1f
+                : Mathf.Repeat(timeOfDayHours, SkyController.HoursPerDay) / SkyController.HoursPerDay;
 
             SkyLook look;
             look.zenithColor = EvaluateGradient(zenithColor, dayFraction);

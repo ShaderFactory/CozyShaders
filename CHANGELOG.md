@@ -3,6 +3,37 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.16.0] - 2026-12-16
+
+### Added
+- **Cozy Night Light** component for lamps such as street lights. **Bake Ambient Occlusion** bakes their light
+  into the lightmap's green channel, and the Cozy shaders show it only between the Sky Controller's new
+  **Night Lights** hours (On Hour, Off Hour, Fade Hours), in its **Night Light Color**. The lamp itself is
+  forced to Baked, so it costs nothing at runtime. Only static scenery (Contribute GI) receives it.
+- Models imported from FBX, OBJ, Blend, DAE and other model files now get **Cozy Lit** materials instead of
+  URP Lit. The base map (with tiling), base color and normal map read from the file are kept. Models imported
+  before can be converted with **Tools > Shader Factory > Reimport Models as Cozy Lit**. Materials already
+  extracted to .mat files are not touched.
+- **Cozy Time of Day** overlay: preset buttons for 12.5% and 87.5% of the day.
+
+### Changed
+- **Cozy Surface Composite** is renamed **Cozy Lit** (`Sources/Shaders/Cozy Lit.shadergraph`, shader
+  "Cozy Shaders/Cozy Lit"). The GUID and properties are the same, so existing materials keep working; code
+  that called `Shader.Find("Cozy Shaders/CozySurfaceComposite")` must use the new name.
+- **Create > Shader Factory > Cozy Surface Material** is now **Cozy Lit Material**.
+- **MasterShader_Terrain** reads the baked lightmap like the other Cozy shaders: Cozy ambient occlusion
+  (Darkness, Spread, On Sunlight) and the night lights.
+- **Bake Ambient Occlusion** bakes the sky red instead of white, so the green channel is free for the night
+  lights. **Bake again after updating:** with an old (white) lightmap, every static object glows in the night
+  light color at night.
+- The bake also lightmaps terrains (marked Contribute GI): during the bake they get URP's Terrain Lit material,
+  and their own material is put back afterwards.
+
+### Fixed
+- At exactly 24:00 the sky, ambient and fog jumped back to the start of the day's gradients.
+- The bake's temporary changes (sky, terrain materials, night light colors) are restored after the bake and
+  are never saved with the scene, even if scripts reload or the scene is saved mid-bake.
+
 ## [0.15.0] - 2026-12-16
 
 ### Added

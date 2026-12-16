@@ -24,7 +24,7 @@ namespace ShaderFactory.CozyShaders
         // Preset buttons: a fraction of the day and the label shown on the button.
         private static readonly (float fraction, string label)[] Presets =
         {
-            (0f, "0%"), (0.25f, "25%"), (0.5f, "Noon"), (0.75f, "75%"), (1f, "100%"),
+            (0f, "0%"), (0.125f, "12.5%"), (0.25f, "25%"), (0.5f, "Noon"), (0.75f, "75%"), (0.875f, "87.5%"), (1f, "100%"),
         };
 
         private SkyController controller;
@@ -43,7 +43,7 @@ namespace ShaderFactory.CozyShaders
         public override VisualElement CreatePanelContent()
         {
             var root = new VisualElement();
-            root.style.minWidth = 240f;
+            root.style.minWidth = 300f; // room for the seven preset buttons
 
             // Without a sky in the scene there is nothing to drive, so offer the same setup as
             // GameObject > Cozy Shaders > Cozy Sky.
