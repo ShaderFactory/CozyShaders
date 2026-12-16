@@ -3,9 +3,35 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
-## [0.17.0] - 2026-12-16
+## [1.0.0] - 2026-12-16
+
+Major version: two public shaders are renamed. Existing materials keep working (the GUIDs are the same), but code
+that finds them by name must change.
+
+### Changed
+- **Cozy Lit** is now the default Cozy material for ordinary models: one color map on UV0 as the model has it,
+  normal map, roughness and metal (`Sources/Shaders/Cozy Lit.shadergraph`, shader "Cozy Shaders/Cozy Lit"). It is
+  the former **CozySurface** (same GUID, so its materials keep working and are now called Cozy Lit). Its Tint
+  starts white instead of grey.
+- The layered asset shader that was called Cozy Lit (and before that Cozy Surface Composite) is now **Cozy Asset**
+  (`Sources/Shaders/Cozy Asset.shadergraph`, shader "Cozy Shaders/Cozy Asset", same GUID). It is only for Quiet
+  Falls pipeline assets: UV0 in meters, Tile Size, two layers, bake map. Code that called
+  `Shader.Find("Cozy Shaders/Cozy Lit")` for it must use "Cozy Shaders/Cozy Asset", and anything that loaded the
+  graph by path should use its GUID, `d68fa224a7e945d5ab93ab426c6c6a12`.
+- **Create > Shader Factory > Cozy Lit Material** creates the new Cozy Lit.
+
+### Fixed
+- Imported models really get Cozy shaders now. The 0.16.0 importer used a callback (OnPostprocessMaterial) that
+  Unity 6 does not call for model materials, so models stayed on URP Lit. Every model material now becomes Cozy
+  Lit (keeping the file's color texture, color, normal map, smoothness and metallic), and materials named
+  "...Foliage..." become Cozy Foliage. The importer's version changed, so Unity reimports every model once.
+- Models without lightmap UVs get them on import. The Cozy shaders read their ambient occlusion and night lights
+  from the lightmap, and a static model baked on its texture UVs (which overlap) came out dark and scrambled.
+  **Bake Ambient Occlusion again** after updating.
 
 ### Added
+- **Tools > Shader Factory > Convert Selected Materials to Cozy Lit**, for materials already extracted to .mat
+  files (URP Lit, Standard or Cozy Asset ones). The importer never touches extracted materials.
 - **Cozy Foliage** (`Sources/Shaders/Cozy Foliage.shadergraph`, shader "Cozy Shaders/Cozy Foliage") for fluffy
   tree crowns made of leaf cards. Lit by Cozy Lighting like the other Cozy shaders (Unlit target, Cozy ambient
   occlusion, night lights), the leaf shape is cut out of the **Leaf Texture** alpha (**Alpha Cutoff**) and both
@@ -15,14 +41,6 @@ All notable changes to Cozy Shaders are recorded here. The package follows
   - Wind: vertex color R sets how much each vertex sways (0 at the trunk base, 1 at the leaf tips). **Wind
     Strength**, **Wind Speed**, **Wind Flutter** (small leaf shake) and **Wind Direction** (world space).
   - Vertex color G darkens the inside of the crown, scaled by **Occlusion Strength**.
-- Model materials whose name contains **Foliage** (the leaves from the Quiet Falls tree creator in Blender) get
-  Cozy Foliage on import instead of Cozy Lit.
-
-### Changed
-- Other model materials are no longer switched to Cozy Lit on import. In Unity 6 the 0.16.0 importer never ran
-  (Unity does not call OnPostprocessMaterial for model materials), and making it run showed that Cozy Lit, which
-  expects UV0 in meters, scrambles ordinary models. The importer's version changed, so Unity reimports every
-  model once after updating.
 
 ## [0.16.2] - 2026-12-16
 

@@ -4,39 +4,72 @@
 #if UNITY_EDITOR
 using System.Collections.Generic;
 using UnityEditor;
+using UnityEditor.AssetImporters;
 using UnityEngine;
 
 namespace ShaderFactory.CozyShaders
 {
     /// <summary>
-    /// Finds the Cozy Lit shader (formerly "Cozy Surface Composite").
-    /// Looks it up by the shader graph's GUID first, so it keeps working if the file is renamed or moved.
+    /// Loads a Cozy shader by its shader graph's GUID first, so it keeps working if the file is renamed or moved,
+    /// then by shader name. (Shader.Find does not see a shader imported in the same import pass.)
     /// </summary>
-    public static class CozyLitShader
+    internal static class CozyShaderLookup
     {
-        /// <summary>GUID of Sources/Shaders/Cozy Lit.shadergraph (was CozySurfaceComposite.shadergraph).</summary>
-        public const string Guid = "d68fa224a7e945d5ab93ab426c6c6a12";
-
-        // Shader Graph names a shader "<graph path>/<file name>". The graph's path is "Cozy Shaders".
-        public const string ShaderName = "Cozy Shaders/Cozy Lit";
-        public const string LegacyShaderName = "Cozy Shaders/CozySurfaceComposite";
-
-        public static Shader Find()
+        public static Shader Find(string guid, params string[] shaderNames)
         {
             Shader shader = null;
-            string path = AssetDatabase.GUIDToAssetPath(Guid);
+            string path = AssetDatabase.GUIDToAssetPath(guid);
             if (!string.IsNullOrEmpty(path))
             {
                 shader = AssetDatabase.LoadAssetAtPath<Shader>(path);
             }
-            if (shader == null) shader = Shader.Find(ShaderName);
-            if (shader == null) shader = Shader.Find(LegacyShaderName);
+            foreach (string name in shaderNames)
+            {
+                if (shader == null) shader = Shader.Find(name);
+            }
             return shader;
         }
     }
 
     /// <summary>
-    /// Finds the Cozy Foliage shader (fluffy tree leaves), by GUID first like <see cref="CozyLitShader"/>.
+    /// Cozy Lit: the default Cozy material, which every imported model gets. One color map on UV0 as the model
+    /// has it, one normal map, roughness and metal, lit by Cozy Lighting.
+    /// (Until 0.17 this file was "CozySurface"; the layered asset shader that was called Cozy Lit is now Cozy Asset.)
+    /// </summary>
+    public static class CozyLitShader
+    {
+        /// <summary>GUID of Sources/Shaders/Cozy Lit.shadergraph (was CozySurface.shadergraph).</summary>
+        public const string Guid = "3bdff4f73b3209e44b2fba80d0847867";
+
+        // Shader Graph names a shader "<graph path>/<file name>". The graph's path is "Cozy Shaders".
+        public const string ShaderName = "Cozy Shaders/Cozy Lit";
+
+        // Property names of Cozy Lit.
+        public const string BaseMapProperty = "_BaseColor"; // a texture, despite the name (kept for old materials)
+        public const string TintProperty = "_Tint";
+        public const string NormalMapProperty = "_Normal_Map";
+        public const string RoughnessProperty = "_Roughness";
+        public const string MetallicProperty = "_Metallic_Value";
+
+        public static Shader Find() => CozyShaderLookup.Find(Guid, ShaderName);
+    }
+
+    /// <summary>
+    /// Cozy Asset: the layered shader for Quiet Falls pipeline assets (UV0 in meters, Tile Size, two height
+    /// blended layers, bake map). Its materials are made by the Quiet Falls asset importer, never from a model file.
+    /// (Until 0.17 it was called Cozy Lit, and before 0.16 Cozy Surface Composite.)
+    /// </summary>
+    public static class CozyAssetShader
+    {
+        /// <summary>GUID of Sources/Shaders/Cozy Asset.shadergraph (was Cozy Lit / CozySurfaceComposite.shadergraph).</summary>
+        public const string Guid = "d68fa224a7e945d5ab93ab426c6c6a12";
+        public const string ShaderName = "Cozy Shaders/Cozy Asset";
+
+        public static Shader Find() => CozyShaderLookup.Find(Guid, ShaderName);
+    }
+
+    /// <summary>
+    /// Finds the Cozy Foliage shader (fluffy tree leaves).
     /// </summary>
     public static class CozyFoliageShader
     {
@@ -47,17 +80,7 @@ namespace ShaderFactory.CozyShaders
         /// <summary>Model materials whose name contains this word get Cozy Foliage instead of Cozy Lit.</summary>
         public const string MaterialNameKeyword = "Foliage";
 
-        public static Shader Find()
-        {
-            Shader shader = null;
-            string path = AssetDatabase.GUIDToAssetPath(Guid);
-            if (!string.IsNullOrEmpty(path))
-            {
-                shader = AssetDatabase.LoadAssetAtPath<Shader>(path);
-            }
-            if (shader == null) shader = Shader.Find(ShaderName);
-            return shader;
-        }
+        public static Shader Find() => CozyShaderLookup.Find(Guid, ShaderName);
 
         public static bool IsFoliageMaterialName(string materialName)
         {
@@ -67,22 +90,23 @@ namespace ShaderFactory.CozyShaders
     }
 
     /// <summary>
-    /// Model materials whose name contains "Foliage" (the leaves of trees made by the Blender tree creator) are
-    /// switched to Cozy Foliage on import, keeping the base color texture and color Unity read from the file.
-    /// Other model materials are left as Unity imports them: Cozy Lit expects UV0 in meters (Quiet Falls asset
-    /// pipeline), so switching ordinary models to it scrambles their textures.
+    /// Quiet Falls never uses URP Lit. On import of a model file (FBX, OBJ, Blend, DAE...):
+    /// - every material the model creates becomes Cozy Lit, keeping the base color texture, color, normal map,
+    ///   smoothness and metallic Unity read from the file; materials named "...Foliage..." (leaves from the
+    ///   Blender tree creator) become Cozy Foliage instead;
+    /// - meshes with no second UV set get lightmap UVs. The Cozy shaders read their ambient occlusion (and the night
+    ///   lights) from the lightmap, and without lightmap UVs Unity bakes a static model on its texture UVs, which
+    ///   overlap: the bake then lands on the wrong faces and the whole model looks scrambled.
     /// Materials already extracted to .mat files are separate assets and are not touched.
     /// </summary>
     public class CozyLitModelImporter : AssetPostprocessor
     {
         // Bump this to make Unity reimport every model with the new rules.
         // 2: switched every model material in OnPreprocessMaterialDescription (OnPostprocessMaterial is never
-        //    called for model materials in Unity 6, so version 1 did nothing). That broke ordinary models.
-        // 3: only "Foliage" materials are switched; reimporting puts other models back on what Unity made.
-        private const uint Version = 3;
-
-        // Set to true again only together with a conversion that handles ordinary UVs.
-        private const bool ConvertOtherMaterialsToCozyLit = false;
+        //    called for model materials in Unity 6, so version 1 did nothing). Used the layered asset shader.
+        // 3: only "Foliage" materials were switched.
+        // 4: every material becomes the new, ordinary-UV Cozy Lit; meshes without UV1 get lightmap UVs.
+        private const uint Version = 4;
 
         // Run after URP's own material description preprocessors, which fill in URP Lit first.
         private const int Order = 1000;
@@ -92,41 +116,131 @@ namespace ShaderFactory.CozyShaders
 
         // Model importers build their materials from the file's material descriptions. URP's preprocessor
         // (lower order) has already made the material URP Lit with the file's textures and colors when this runs.
-        private void OnPreprocessMaterialDescription(
-            UnityEditor.AssetImporters.MaterialDescription description, Material material, AnimationClip[] clips)
+        private void OnPreprocessMaterialDescription(MaterialDescription description, Material material, AnimationClip[] clips)
         {
             if (material == null || !(assetImporter is ModelImporter)) return;
 
             string materialName = !string.IsNullOrEmpty(description.materialName) ? description.materialName : material.name;
-            bool isFoliage = CozyFoliageShader.IsFoliageMaterialName(materialName);
-            if (!isFoliage && !ConvertOtherMaterialsToCozyLit) return;
-            Shader cozyShader = isFoliage ? CozyFoliageShader.Find() : CozyLitShader.Find();
-            if (cozyShader == null)
+            if (CozyFoliageShader.IsFoliageMaterialName(materialName))
             {
-                string shaderName = isFoliage ? CozyFoliageShader.ShaderName : CozyLitShader.ShaderName;
-                Debug.LogWarning($"[Cozy Shaders] {shaderName} shader not found while importing '{assetPath}'. " +
-                                 "Use Tools > Shader Factory > Reimport Models as Cozy Lit once the shader has imported.");
+                ConvertToFoliage(material);
+            }
+            else
+            {
+                ConvertToCozyLit(material);
+            }
+        }
+
+        private void ConvertToCozyLit(Material material)
+        {
+            if (!ConvertMaterialToCozyLit(material)) WarnMissing(CozyLitShader.ShaderName);
+        }
+
+        /// <summary>
+        /// Switches a material to Cozy Lit, keeping its color texture, color, normal map, roughness and metal.
+        /// Reads URP Lit, Built-in Standard and Cozy Asset property names. Returns false if Cozy Lit is missing.
+        /// </summary>
+        public static bool ConvertMaterialToCozyLit(Material material)
+        {
+            Shader cozyLit = CozyLitShader.Find();
+            if (cozyLit == null) return false;
+            if (material.shader == cozyLit) return true;
+
+            // Read what URP (or the legacy importer, or Cozy Asset) has.
+            Texture baseMap = GetTexture(material, "_BaseMap", "_MainTex");
+            Color baseColor = GetColor(material, Color.white, "_BaseColor", "_Color", "_Tint");
+            Texture normalMap = GetTexture(material, "_BumpMap", "_NormalMap");
+            float roughness = material.HasProperty("_Roughness") && !material.HasProperty("_Smoothness")
+                ? material.GetFloat("_Roughness")
+                : 1f - GetFloat(material, 0.2f, "_Smoothness", "_Glossiness");
+            float metallic = GetFloat(material, 0f, "_Metallic");
+
+            material.shader = cozyLit;
+            material.shaderKeywords = new string[0]; // drop URP Lit keywords
+            material.renderQueue = -1;               // use the shader's queue (opaque)
+
+            SetTexture(material, CozyLitShader.BaseMapProperty, baseMap);
+            SetColor(material, CozyLitShader.TintProperty, baseColor);
+            SetTexture(material, CozyLitShader.NormalMapProperty, normalMap);
+            SetFloat(material, CozyLitShader.RoughnessProperty, roughness);
+            SetFloat(material, CozyLitShader.MetallicProperty, metallic);
+            return true;
+        }
+
+        [MenuItem("Tools/Shader Factory/Convert Selected Materials to Cozy Lit")]
+        private static void ConvertSelectedMaterials()
+        {
+            int converted = 0;
+            foreach (Material material in Selection.GetFiltered<Material>(SelectionMode.Assets))
+            {
+                if (!AssetDatabase.IsOpenForEdit(material)) continue;
+                Undo.RecordObject(material, "Convert to Cozy Lit");
+                if (ConvertMaterialToCozyLit(material))
+                {
+                    EditorUtility.SetDirty(material);
+                    converted++;
+                }
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[Cozy Shaders] Converted {converted} material(s) to Cozy Lit.");
+        }
+
+        private void ConvertToFoliage(Material material)
+        {
+            Shader foliage = CozyFoliageShader.Find();
+            if (foliage == null)
+            {
+                WarnMissing(CozyFoliageShader.ShaderName);
                 return;
             }
-            if (material.shader == cozyShader) return;
+            if (material.shader == foliage) return;
 
-            // Read what URP (or the legacy importer) took from the model file.
             Texture baseMap = GetTexture(material, "_BaseMap", "_MainTex");
             Vector2 tiling = GetTiling(material, "_BaseMap", "_MainTex");
             Color baseColor = GetColor(material, Color.white, "_BaseColor", "_Color");
-            Texture normalMap = GetTexture(material, "_BumpMap", "_NormalMap");
 
-            material.shader = cozyShader;
-            material.shaderKeywords = new string[0]; // drop URP Lit keywords; Layer 2 and Bake Map start off
-            material.renderQueue = -1;               // use the shader's queue (opaque, or alpha test for foliage)
+            material.shader = foliage;
+            material.shaderKeywords = new string[0];
+            material.renderQueue = -1; // the shader's queue (alpha test)
 
             if (material.HasProperty("_BaseMap"))
             {
                 material.SetTexture("_BaseMap", baseMap);
                 material.SetTextureScale("_BaseMap", tiling);
             }
-            if (material.HasProperty("_Tint")) material.SetColor("_Tint", baseColor);
-            if (material.HasProperty("_NormalMap")) material.SetTexture("_NormalMap", normalMap);
+            SetColor(material, "_Tint", baseColor);
+        }
+
+        // Lightmap UVs for meshes that have none (see the class summary for why the Cozy shaders need them).
+        // Models that already have a UV1, like Quiet Falls pipeline assets (UV1 is their bake UV), keep it.
+        private void OnPostprocessModel(GameObject root)
+        {
+            var modelImporter = assetImporter as ModelImporter;
+            if (modelImporter == null || modelImporter.generateSecondaryUV) return;
+
+            var meshes = new HashSet<Mesh>();
+            foreach (MeshFilter filter in root.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (filter.sharedMesh != null) meshes.Add(filter.sharedMesh);
+            }
+            foreach (SkinnedMeshRenderer skinned in root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (skinned.sharedMesh != null) meshes.Add(skinned.sharedMesh);
+            }
+
+            foreach (Mesh mesh in meshes)
+            {
+                var secondUvs = new List<Vector2>();
+                mesh.GetUVs(1, secondUvs);
+                if (secondUvs.Count > 0) continue;
+                Unwrapping.GenerateSecondaryUVSet(mesh);
+            }
+        }
+
+        private void WarnMissing(string shaderName)
+        {
+            Debug.LogWarning($"[Cozy Shaders] {shaderName} shader not found while importing '{assetPath}'. " +
+                             "Use Tools > Shader Factory > Reimport Models as Cozy Lit once the shader has imported.");
         }
 
         private static Texture GetTexture(Material m, params string[] names)
@@ -154,6 +268,30 @@ namespace ShaderFactory.CozyShaders
                 if (m.HasProperty(n)) return m.GetColor(n);
             }
             return fallback;
+        }
+
+        private static float GetFloat(Material m, float fallback, params string[] names)
+        {
+            foreach (string n in names)
+            {
+                if (m.HasProperty(n)) return m.GetFloat(n);
+            }
+            return fallback;
+        }
+
+        private static void SetTexture(Material m, string name, Texture value)
+        {
+            if (m.HasProperty(name)) m.SetTexture(name, value);
+        }
+
+        private static void SetColor(Material m, string name, Color value)
+        {
+            if (m.HasProperty(name)) m.SetColor(name, value);
+        }
+
+        private static void SetFloat(Material m, string name, float value)
+        {
+            if (m.HasProperty(name)) m.SetFloat(name, value);
         }
 
         [MenuItem("Tools/Shader Factory/Reimport Models as Cozy Lit")]
