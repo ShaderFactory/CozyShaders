@@ -67,17 +67,22 @@ namespace ShaderFactory.CozyShaders
     }
 
     /// <summary>
-    /// Quiet Falls never uses URP Lit: every material a model file (FBX, OBJ, Blend, DAE...) creates on import
-    /// is switched to Cozy Lit. The base color texture, color and normal map Unity read from the file are kept.
-    /// Materials whose name contains "Foliage" (the leaves of trees made by the Blender tree creator) get
-    /// Cozy Foliage instead. Materials already extracted to .mat files are separate assets and are not touched.
+    /// Model materials whose name contains "Foliage" (the leaves of trees made by the Blender tree creator) are
+    /// switched to Cozy Foliage on import, keeping the base color texture and color Unity read from the file.
+    /// Other model materials are left as Unity imports them: Cozy Lit expects UV0 in meters (Quiet Falls asset
+    /// pipeline), so switching ordinary models to it scrambles their textures.
+    /// Materials already extracted to .mat files are separate assets and are not touched.
     /// </summary>
     public class CozyLitModelImporter : AssetPostprocessor
     {
         // Bump this to make Unity reimport every model with the new rules.
-        // 2: switch materials in OnPreprocessMaterialDescription (OnPostprocessMaterial is not called for
-        //    model materials in Unity 6, so version 1 left them on URP Lit); Cozy Foliage for "Foliage" materials.
-        private const uint Version = 2;
+        // 2: switched every model material in OnPreprocessMaterialDescription (OnPostprocessMaterial is never
+        //    called for model materials in Unity 6, so version 1 did nothing). That broke ordinary models.
+        // 3: only "Foliage" materials are switched; reimporting puts other models back on what Unity made.
+        private const uint Version = 3;
+
+        // Set to true again only together with a conversion that handles ordinary UVs.
+        private const bool ConvertOtherMaterialsToCozyLit = false;
 
         // Run after URP's own material description preprocessors, which fill in URP Lit first.
         private const int Order = 1000;
@@ -94,6 +99,7 @@ namespace ShaderFactory.CozyShaders
 
             string materialName = !string.IsNullOrEmpty(description.materialName) ? description.materialName : material.name;
             bool isFoliage = CozyFoliageShader.IsFoliageMaterialName(materialName);
+            if (!isFoliage && !ConvertOtherMaterialsToCozyLit) return;
             Shader cozyShader = isFoliage ? CozyFoliageShader.Find() : CozyLitShader.Find();
             if (cozyShader == null)
             {

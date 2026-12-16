@@ -18,10 +18,11 @@ All notable changes to Cozy Shaders are recorded here. The package follows
 - Model materials whose name contains **Foliage** (the leaves from the Quiet Falls tree creator in Blender) get
   Cozy Foliage on import instead of Cozy Lit.
 
-### Fixed
-- Models imported in Unity 6 really get Cozy Lit now. The 0.16.0 importer used a callback Unity 6 does not call
-  for model materials, so they stayed on URP Lit. The importer's version changed, so Unity reimports every model
-  once after updating.
+### Changed
+- Other model materials are no longer switched to Cozy Lit on import. In Unity 6 the 0.16.0 importer never ran
+  (Unity does not call OnPostprocessMaterial for model materials), and making it run showed that Cozy Lit, which
+  expects UV0 in meters, scrambles ordinary models. The importer's version changed, so Unity reimports every
+  model once after updating.
 
 ## [0.16.2] - 2026-12-16
 
