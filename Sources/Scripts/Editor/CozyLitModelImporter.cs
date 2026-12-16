@@ -36,14 +36,48 @@ namespace ShaderFactory.CozyShaders
     }
 
     /// <summary>
+    /// Finds the Cozy Foliage shader (fluffy tree leaves), by GUID first like <see cref="CozyLitShader"/>.
+    /// </summary>
+    public static class CozyFoliageShader
+    {
+        /// <summary>GUID of Sources/Shaders/Cozy Foliage.shadergraph.</summary>
+        public const string Guid = "39ede09f3cbb42709580ca3f49f2b8e5";
+        public const string ShaderName = "Cozy Shaders/Cozy Foliage";
+
+        /// <summary>Model materials whose name contains this word get Cozy Foliage instead of Cozy Lit.</summary>
+        public const string MaterialNameKeyword = "Foliage";
+
+        public static Shader Find()
+        {
+            Shader shader = null;
+            string path = AssetDatabase.GUIDToAssetPath(Guid);
+            if (!string.IsNullOrEmpty(path))
+            {
+                shader = AssetDatabase.LoadAssetAtPath<Shader>(path);
+            }
+            if (shader == null) shader = Shader.Find(ShaderName);
+            return shader;
+        }
+
+        public static bool IsFoliageMaterialName(string materialName)
+        {
+            return !string.IsNullOrEmpty(materialName) &&
+                   materialName.IndexOf(MaterialNameKeyword, System.StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+    }
+
+    /// <summary>
     /// Quiet Falls never uses URP Lit: every material a model file (FBX, OBJ, Blend, DAE...) creates on import
     /// is switched to Cozy Lit. The base color texture, color and normal map Unity read from the file are kept.
-    /// Materials already extracted to .mat files are separate assets and are not touched.
+    /// Materials whose name contains "Foliage" (the leaves of trees made by the Blender tree creator) get
+    /// Cozy Foliage instead. Materials already extracted to .mat files are separate assets and are not touched.
     /// </summary>
     public class CozyLitModelImporter : AssetPostprocessor
     {
         // Bump this to make Unity reimport every model with the new rules.
-        private const uint Version = 1;
+        // 2: switch materials in OnPreprocessMaterialDescription (OnPostprocessMaterial is not called for
+        //    model materials in Unity 6, so version 1 left them on URP Lit); Cozy Foliage for "Foliage" materials.
+        private const uint Version = 2;
 
         // Run after URP's own material description preprocessors, which fill in URP Lit first.
         private const int Order = 1000;
@@ -51,18 +85,24 @@ namespace ShaderFactory.CozyShaders
         public override uint GetVersion() => Version;
         public override int GetPostprocessOrder() => Order;
 
-        private void OnPostprocessMaterial(Material material)
+        // Model importers build their materials from the file's material descriptions. URP's preprocessor
+        // (lower order) has already made the material URP Lit with the file's textures and colors when this runs.
+        private void OnPreprocessMaterialDescription(
+            UnityEditor.AssetImporters.MaterialDescription description, Material material, AnimationClip[] clips)
         {
             if (material == null || !(assetImporter is ModelImporter)) return;
 
-            Shader cozyLit = CozyLitShader.Find();
-            if (cozyLit == null)
+            string materialName = !string.IsNullOrEmpty(description.materialName) ? description.materialName : material.name;
+            bool isFoliage = CozyFoliageShader.IsFoliageMaterialName(materialName);
+            Shader cozyShader = isFoliage ? CozyFoliageShader.Find() : CozyLitShader.Find();
+            if (cozyShader == null)
             {
-                Debug.LogWarning($"[Cozy Shaders] Cozy Lit shader not found while importing '{assetPath}'. " +
+                string shaderName = isFoliage ? CozyFoliageShader.ShaderName : CozyLitShader.ShaderName;
+                Debug.LogWarning($"[Cozy Shaders] {shaderName} shader not found while importing '{assetPath}'. " +
                                  "Use Tools > Shader Factory > Reimport Models as Cozy Lit once the shader has imported.");
                 return;
             }
-            if (material.shader == cozyLit) return;
+            if (material.shader == cozyShader) return;
 
             // Read what URP (or the legacy importer) took from the model file.
             Texture baseMap = GetTexture(material, "_BaseMap", "_MainTex");
@@ -70,9 +110,9 @@ namespace ShaderFactory.CozyShaders
             Color baseColor = GetColor(material, Color.white, "_BaseColor", "_Color");
             Texture normalMap = GetTexture(material, "_BumpMap", "_NormalMap");
 
-            material.shader = cozyLit;
+            material.shader = cozyShader;
             material.shaderKeywords = new string[0]; // drop URP Lit keywords; Layer 2 and Bake Map start off
-            material.renderQueue = -1;               // use the shader's queue (opaque)
+            material.renderQueue = -1;               // use the shader's queue (opaque, or alpha test for foliage)
 
             if (material.HasProperty("_BaseMap"))
             {

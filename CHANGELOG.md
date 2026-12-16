@@ -15,6 +15,13 @@ All notable changes to Cozy Shaders are recorded here. The package follows
   - Wind: vertex color R sets how much each vertex sways (0 at the trunk base, 1 at the leaf tips). **Wind
     Strength**, **Wind Speed**, **Wind Flutter** (small leaf shake) and **Wind Direction** (world space).
   - Vertex color G darkens the inside of the crown, scaled by **Occlusion Strength**.
+- Model materials whose name contains **Foliage** (the leaves from the Quiet Falls tree creator in Blender) get
+  Cozy Foliage on import instead of Cozy Lit.
+
+### Fixed
+- Models imported in Unity 6 really get Cozy Lit now. The 0.16.0 importer used a callback Unity 6 does not call
+  for model materials, so they stayed on URP Lit. The importer's version changed, so Unity reimports every model
+  once after updating.
 
 ## [0.16.2] - 2026-12-16
 
