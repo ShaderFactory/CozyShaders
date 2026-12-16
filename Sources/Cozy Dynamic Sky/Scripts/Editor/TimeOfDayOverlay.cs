@@ -10,15 +10,17 @@ namespace ShaderFactory.CozyShaders
     /// <summary>
     /// Scene view overlay for the Cozy sky, next to the built-in ones such as Cameras. It drives the
     /// first Sky Controller in the open scenes, so the day can be previewed without selecting the sky.
-    /// Two sections: Time of Day (preset buttons and a slider) and Ambient Occlusion (darkness, spread
-    /// and the Bake button, the same as in the Sky Controller Inspector). Show or hide it from the
-    /// Scene view's Overlays menu (the ` key).
+    /// Three sections: Time of Day (preset buttons and a slider), Fog (the profile's fog density, as the
+    /// same 0 to 1 slider as in the Sky Profile Inspector) and Ambient Occlusion (darkness, spread and the
+    /// Bake button, the same as in the Sky Controller Inspector). Show or hide it from the Scene view's
+    /// Overlays menu (the ` key).
     /// </summary>
     [Overlay(typeof(SceneView), OverlayId, "Cozy Time of Day", true)]
-    [Icon("Light Icon")]
+    [Icon(IconPath)] // a cloud; Unity picks the d_ file of the same folder in the dark editor skin
     public class TimeOfDayOverlay : Overlay
     {
         private const string OverlayId = "cozy-shaders-time-of-day";
+        private const string IconPath = "Packages/com.shaderfactory.cozyshaders/Sources/Cozy Dynamic Sky/Scripts/Editor/Icons/CozyCloud.png";
         private const float HoursPerDay = 24f;
 
         // Preset buttons: a fraction of the day and the label shown on the button.
@@ -33,6 +35,8 @@ namespace ShaderFactory.CozyShaders
         private Slider slider;
         private Label timeLabel;
         private Button createSkyButton;
+        private Slider fogSlider;
+        private Label fogLabel;
         private Slider darknessSlider;
         private Label darknessLabel;
         private Slider spreadSlider;
@@ -52,6 +56,7 @@ namespace ShaderFactory.CozyShaders
 
             skySections = new VisualElement();
             skySections.Add(CreateTimeSection());
+            skySections.Add(CreateFogSection());
             skySections.Add(CreateOcclusionSection());
             root.Add(skySections);
 
@@ -179,6 +184,55 @@ namespace ShaderFactory.CozyShaders
             return $"{totalMinutes / 60:00}:{totalMinutes % 60:00}";
         }
 
+        // ---------------------------------------------------------------- Fog
+
+        private VisualElement CreateFogSection()
+        {
+            VisualElement section = Section("Fog");
+
+            var row = Row();
+            fogSlider = LabeledSlider(row, "Density",
+                "How thick the fog is (saved in the Sky Profile). 0 is no fog, 1 is a fog density of 0.01.", 0f, 1f);
+            fogSlider.RegisterValueChangedCallback(changeEvent => SetFog(changeEvent.newValue));
+            fogLabel = ValueLabel("0.00");
+            row.Add(fogLabel);
+            section.Add(row);
+            return section;
+        }
+
+        private void SetFog(float slider)
+        {
+            SkyProfile profile = controller != null ? controller.Profile : null;
+            if (profile == null)
+            {
+                return;
+            }
+
+            // The density lives on the profile asset, so the change is recorded on it (undoable, saved
+            // with the asset), the same as moving the slider in the Sky Profile Inspector.
+            Undo.RecordObject(profile, "Change Fog Density");
+            profile.fogDensity = slider * FogDensitySliderAttribute.MaxDensity;
+            EditorUtility.SetDirty(profile);
+            controller.Apply();
+            fogLabel.text = slider.ToString("0.00");
+            SceneView.RepaintAll();
+        }
+
+        private void RefreshFog()
+        {
+            SkyProfile profile = controller.Profile;
+            fogSlider.SetEnabled(profile != null);
+            if (profile == null)
+            {
+                fogLabel.text = "--";
+                return;
+            }
+
+            float slider = profile.fogDensity / FogDensitySliderAttribute.MaxDensity;
+            fogSlider.SetValueWithoutNotify(Mathf.Clamp01(slider));
+            fogLabel.text = slider.ToString("0.00");
+        }
+
         // ---------------------------------------------------------------- Baked ambient occlusion
 
         private VisualElement CreateOcclusionSection()
@@ -266,6 +320,7 @@ namespace ShaderFactory.CozyShaders
             float hours = controller.TimeOfDay;
             slider.SetValueWithoutNotify(hours);
             timeLabel.text = FormatHours(hours);
+            RefreshFog();
             RefreshOcclusion();
         }
 

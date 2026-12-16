@@ -3,6 +3,14 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.16.2] - 2026-12-16
+
+### Changed
+- The **Cozy Time of Day** overlay has a **Fog** section with the Sky Profile's fog **Density** (the same 0 to 1
+  slider as the profile Inspector; changes are saved in the profile and can be undone).
+- The overlay's icon is a cloud (`Sources/Cozy Dynamic Sky/Scripts/Editor/Icons`, with a light and a dark skin
+  version).
+
 ## [0.16.1] - 2026-12-16
 
 ### Changed
