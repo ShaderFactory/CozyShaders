@@ -6,18 +6,21 @@ All notable changes to Cozy Shaders are recorded here. The package follows
 ## [0.15.0] - 2026-12-16
 
 ### Added
-- **Cozy Specular** Sub Graph (Sources/Shaders/SubGraphs/CozySpecular.shadersubgraph): the one place where the
+- **Cozy Specular** Sub Graph (`Sources/Shaders/SubGraphs/CozySpecular.shadersubgraph`): the one place where the
   specular highlight is made. Inputs **Roughness**, **Normal** (world) and **Light** (main light diffuse x shadow);
-  outputs **Specular** and **Highlight** (without the fresnel boost).
+  outputs **Specular** and **Highlight**. The highlight is the GGX specular of URP Lit (energy conserving, non-metal
+  F0 = 0.04): smooth surfaces give a small, very bright (HDR) highlight, rough ones a wide, dim one, like Lit.
 
 ### Changed
-- **Cozy Lighting** uses Cozy Specular. Its look is unchanged (renders are pixel-identical).
+- **Cozy Lighting** uses Cozy Specular, so its highlight now behaves like URP Lit instead of the old Blinn-Phong
+  with remaps and a fresnel boost. Additional lights still use the Cyanilux Blinn-Phong.
 - **MasterShader**, **MasterShader_WithBakedLighting**, **MasterLitSubGraph** and **MasterShader_Terrain** now use
   Cozy Specular instead of their own Main Light Specular Highlights, so the same roughness looks the same on
-  every Cozy shader. The highlight now follows the light colour and shadows (it used to shine in shadow) and is
-  smaller and softer. Material properties are unchanged; Roughness Bias still scales the highlight.
+  every Cozy shader. The highlight now follows the light colour and shadows (it used to shine in shadow).
+  Material properties are unchanged; Roughness Bias still scales the highlight.
 - **MasterShader_Terrain**: the per-layer Smoothness now becomes the Roughness input of Cozy Specular
   (Roughness = 1 - layer Smoothness x Roughness texture).
+
 ## [0.14.0] - 2026-12-16
 
 ### Changed
