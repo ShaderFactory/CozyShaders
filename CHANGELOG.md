@@ -3,6 +3,14 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.13.1] - 2026-12-16
+
+### Fixed
+- **MasterShader_Terrain**: the layers' normal maps came out inverted (bumps lit from the wrong side). Unity
+  Terrain meshes have no tangents, and the Tangent → World transform got Unity's default tangent, whose
+  bitangent points to -Z. The shader now builds the terrain's tangent frame itself (tangent along +X,
+  bitangent along +Z, matching the world XZ mapping), like URP's own terrain shader.
+
 ## [0.13.0] - 2026-12-15
 
 ### Changed
