@@ -3,6 +3,16 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.14.0] - 2026-12-16
+
+### Changed
+- **MasterShader_Terrain** specular comes from each Terrain Layer: its **Smoothness** (set on the Terrain Layer
+  asset) is mixed by the painted layers, and the highlight is scaled by it, so a rough layer (Smoothness 0, the
+  Terrain Layer default) has no shine instead of a wide, bright highlight. **Roughness** (texture) and
+  **Roughness Bias** still apply on top. Without a Roughness texture the terrain is no longer fully rough
+  (default is now black).
+- Terrain layers without a normal map are flat (the Normal0-3 defaults are now "bump" instead of white).
+
 ## [0.13.1] - 2026-12-16
 
 ### Fixed
