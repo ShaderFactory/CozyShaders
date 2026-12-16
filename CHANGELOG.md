@@ -3,6 +3,14 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.16.1] - 2026-12-16
+
+### Changed
+- **Default Sky Profile** has a new look (sky, sun, moon, ambient, fog and clouds tuned in the test scene). Skies
+  that use the Default Sky Profile change with it; copies made with New Profile keep their own values.
+- The Sky Profile's **Fog Density** is a 0 to 1 slider: 0 is no fog and 1 is a density of 0.01. Only the
+  Inspector changes; the profile still stores the real density, so existing profiles look the same.
+
 ## [0.16.0] - 2026-12-16
 
 ### Added

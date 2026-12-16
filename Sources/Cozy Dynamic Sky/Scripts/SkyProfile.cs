@@ -43,8 +43,8 @@ namespace ShaderFactory.CozyShaders
 
         [Header("Fog")]
         public Gradient fogColor = SkyProfileDefaults.CreateFogGradient();
-        [Tooltip("Density for Exponential and Exponential Squared fog.")]
-        [Min(0f)] public float fogDensity = SkyProfileDefaults.FogDensity;
+        [Tooltip("How thick the fog is, for Exponential and Exponential Squared fog. 0 is no fog, 1 is a fog density of 0.01.")]
+        [FogDensitySlider] public float fogDensity = SkyProfileDefaults.FogDensity;
 
         [Header("Stars")]
         [Min(0f)] public float starsIntensity = 1f;
