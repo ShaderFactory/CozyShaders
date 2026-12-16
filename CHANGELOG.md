@@ -3,6 +3,19 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.17.0] - 2026-12-16
+
+### Added
+- **Cozy Foliage** (`Sources/Shaders/Cozy Foliage.shadergraph`, shader "Cozy Shaders/Cozy Foliage") for fluffy
+  tree crowns made of leaf cards. Lit by Cozy Lighting like the other Cozy shaders (Unlit target, Cozy ambient
+  occlusion, night lights), the leaf shape is cut out of the **Leaf Texture** alpha (**Alpha Cutoff**) and both
+  sides of the cards are drawn.
+  - **Spherize** bends the normals from the mesh towards **Crown Center** (object space), so the crown is lit like
+    one soft ball. Meshes from the Blender tree creator already have these normals baked, so it can stay at 0.
+  - Wind: vertex color R sets how much each vertex sways (0 at the trunk base, 1 at the leaf tips). **Wind
+    Strength**, **Wind Speed**, **Wind Flutter** (small leaf shake) and **Wind Direction** (world space).
+  - Vertex color G darkens the inside of the crown, scaled by **Occlusion Strength**.
+
 ## [0.16.2] - 2026-12-16
 
 ### Changed
