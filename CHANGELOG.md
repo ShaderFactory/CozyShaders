@@ -23,8 +23,10 @@ that finds them by name must change.
 ### Fixed
 - Imported models really get Cozy shaders now. The 0.16.0 importer used a callback (OnPostprocessMaterial) that
   Unity 6 does not call for model materials, so models stayed on URP Lit. Every model material now becomes Cozy
-  Lit (keeping the file's color texture, color, normal map, smoothness and metallic), and materials named
-  "...Foliage..." become Cozy Foliage. The importer's version changed, so Unity reimports every model once.
+  Lit (keeping the file's color texture, color, normal map, smoothness and metallic), and a material
+  whose **CozyShader** custom property is "Foliage" becomes Cozy Foliage. The property travels in the FBX (in
+  Blender: Material Properties > Custom Properties, exported with Custom Properties on); the Quiet Falls tree
+  creator writes it. A material without it gets Cozy Lit, whatever its name or folder. The importer's version changed, so Unity reimports every model once.
 - Models without lightmap UVs get them on import. The Cozy shaders read their ambient occlusion and night lights
   from the lightmap, and a static model baked on its texture UVs (which overlap) came out dark and scrambled.
   **Bake Ambient Occlusion again** after updating.

@@ -77,23 +77,36 @@ namespace ShaderFactory.CozyShaders
         public const string Guid = "39ede09f3cbb42709580ca3f49f2b8e5";
         public const string ShaderName = "Cozy Shaders/Cozy Foliage";
 
-        /// <summary>Model materials whose name contains this word get Cozy Foliage instead of Cozy Lit.</summary>
-        public const string MaterialNameKeyword = "Foliage";
-
         public static Shader Find() => CozyShaderLookup.Find(Guid, ShaderName);
+    }
 
-        public static bool IsFoliageMaterialName(string materialName)
+    /// <summary>
+    /// The material custom property, written into the FBX by the Blender add-on, that says which Cozy shader
+    /// a model material gets. In Blender: Material Properties > Custom Properties, "CozyShader" = "Foliage"
+    /// (the FBX must be exported with Custom Properties on). A material without it gets Cozy Lit.
+    /// </summary>
+    public static class CozyShaderProperty
+    {
+        public const string Name = "CozyShader";
+        public const string Lit = "Lit";
+        public const string Foliage = "Foliage";
+
+        /// <summary>The property's value for this material, or null when the file does not set it.</summary>
+        public static string Read(MaterialDescription description)
         {
-            return !string.IsNullOrEmpty(materialName) &&
-                   materialName.IndexOf(MaterialNameKeyword, System.StringComparison.OrdinalIgnoreCase) >= 0;
+            if (description.TryGetProperty(Name, out string value) && !string.IsNullOrEmpty(value))
+            {
+                return value.Trim();
+            }
+            return null;
         }
     }
 
     /// <summary>
     /// Quiet Falls never uses URP Lit. On import of a model file (FBX, OBJ, Blend, DAE...):
     /// - every material the model creates becomes Cozy Lit, keeping the base color texture, color, normal map,
-    ///   smoothness and metallic Unity read from the file; materials named "...Foliage..." (leaves from the
-    ///   Blender tree creator) become Cozy Foliage instead;
+    ///   smoothness and metallic Unity read from the file; a material whose "CozyShader" custom property is
+    ///   "Foliage" (leaves from the Blender tree creator) becomes Cozy Foliage instead;
     /// - meshes with no second UV set get lightmap UVs. The Cozy shaders read their ambient occlusion (and the night
     ///   lights) from the lightmap, and without lightmap UVs Unity bakes a static model on its texture UVs, which
     ///   overlap: the bake then lands on the wrong faces and the whole model looks scrambled.
@@ -106,7 +119,8 @@ namespace ShaderFactory.CozyShaders
         //    called for model materials in Unity 6, so version 1 did nothing). Used the layered asset shader.
         // 3: only "Foliage" materials were switched.
         // 4: every material becomes the new, ordinary-UV Cozy Lit; meshes without UV1 get lightmap UVs.
-        private const uint Version = 4;
+        // 5: the shader comes from the material's "CozyShader" custom property, not from its name.
+        private const uint Version = 5;
 
         // Run after URP's own material description preprocessors, which fill in URP Lit first.
         private const int Order = 1000;
@@ -120,15 +134,20 @@ namespace ShaderFactory.CozyShaders
         {
             if (material == null || !(assetImporter is ModelImporter)) return;
 
-            string materialName = !string.IsNullOrEmpty(description.materialName) ? description.materialName : material.name;
-            if (CozyFoliageShader.IsFoliageMaterialName(materialName))
+            string cozyShader = CozyShaderProperty.Read(description);
+            if (string.Equals(cozyShader, CozyShaderProperty.Foliage, System.StringComparison.OrdinalIgnoreCase))
             {
                 ConvertToFoliage(material);
+                return;
             }
-            else
+
+            if (cozyShader != null && !string.Equals(cozyShader, CozyShaderProperty.Lit, System.StringComparison.OrdinalIgnoreCase))
             {
-                ConvertToCozyLit(material);
+                Debug.LogWarning($"[Cozy Shaders] '{assetPath}': material '{description.materialName}' has " +
+                                 $"{CozyShaderProperty.Name} = \"{cozyShader}\", which is not \"{CozyShaderProperty.Lit}\" " +
+                                 $"or \"{CozyShaderProperty.Foliage}\". Using Cozy Lit.");
             }
+            ConvertToCozyLit(material);
         }
 
         private void ConvertToCozyLit(Material material)
