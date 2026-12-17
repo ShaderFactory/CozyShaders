@@ -266,6 +266,8 @@ namespace ShaderFactory.CozyShaders
             {
                 if (Lightmapping.isRunning)
                 {
+                    // The lightmapper reads the scene a while after it starts running, so the terrains keep the
+                    // bake material until it is done. Saving and entering Play mode put theirs back first.
                     bake.seenRunning = true;
                     return;
                 }
@@ -289,6 +291,7 @@ namespace ShaderFactory.CozyShaders
             // save would store the temporary terrain material as a missing one (the terrain turns pink).
             AssemblyReloadEvents.beforeAssemblyReload += OnBeforeAssemblyReload;
             EditorSceneManager.sceneSaving += OnSceneSaving;
+            EditorApplication.playModeStateChanged += OnPlayModeStateChanged;
             Status = "Baking ambient occlusion...";
             if (!Lightmapping.BakeAsync())
             {
@@ -318,7 +321,9 @@ namespace ShaderFactory.CozyShaders
                 foreach (Terrain terrain in root.GetComponentsInChildren<Terrain>(false))
                 {
                     Material material = terrain.materialTemplate;
-                    if (material != null && material.GetTag("TerrainCompatible", false) == "True")
+                    // A terrain without a material renders pink no matter what; leave it alone so the bake
+                    // can never be the one that stores an empty material on it.
+                    if (material == null || material.GetTag("TerrainCompatible", false) == "True")
                     {
                         continue;
                     }
@@ -327,6 +332,7 @@ namespace ShaderFactory.CozyShaders
                         state.bakeTerrainMaterial = new Material(terrainLit) { name = "Cozy Bake Terrain", hideFlags = HideFlags.DontSave };
                     }
                     state.terrainMaterials.Add((terrain, material));
+                    RememberTerrainMaterial(terrain, material);
                     terrain.materialTemplate = state.bakeTerrainMaterial;
                 }
             }
@@ -352,19 +358,7 @@ namespace ShaderFactory.CozyShaders
         /// <summary> Puts back the terrain materials and night light colors that the bake replaced. Safe to call twice. </summary>
         private static void RestoreBakeChanges(BakeState state)
         {
-            foreach ((Terrain terrain, Material material) in state.terrainMaterials)
-            {
-                if (terrain != null)
-                {
-                    terrain.materialTemplate = material;
-                }
-            }
-            state.terrainMaterials.Clear();
-            if (state.bakeTerrainMaterial != null)
-            {
-                Object.DestroyImmediate(state.bakeTerrainMaterial);
-                state.bakeTerrainMaterial = null;
-            }
+            RestoreTerrainMaterials(state);
             foreach ((Light lamp, Color color) in state.nightLights)
             {
                 if (lamp != null)
@@ -373,6 +367,107 @@ namespace ShaderFactory.CozyShaders
                 }
             }
             state.nightLights.Clear();
+        }
+
+        private static void RestoreTerrainMaterials(BakeState state)
+        {
+            foreach ((Terrain terrain, Material material) in state.terrainMaterials)
+            {
+                if (terrain != null)
+                {
+                    terrain.materialTemplate = material;
+                }
+            }
+            state.terrainMaterials.Clear();
+            SessionState.EraseString(TerrainMaterialsKey);
+            if (state.bakeTerrainMaterial != null)
+            {
+                Object.DestroyImmediate(state.bakeTerrainMaterial);
+                state.bakeTerrainMaterial = null;
+            }
+        }
+
+        // ---------------------------------------------------------------- Terrain material safety net
+
+        // "terrain GlobalObjectId|material GUID" lines for the terrains whose material the bake replaced.
+        // SessionState outlives script reloads, so a bake cut off by one (or by Play mode) can still be undone.
+        private const string TerrainMaterialsKey = "CozyShaders.BakeTerrainMaterials";
+
+        private static void RememberTerrainMaterial(Terrain terrain, Material material)
+        {
+            string materialGuid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(material));
+            if (string.IsNullOrEmpty(materialGuid))
+            {
+                return;
+            }
+            string line = GlobalObjectId.GetGlobalObjectIdSlow(terrain) + "|" + materialGuid;
+            string saved = SessionState.GetString(TerrainMaterialsKey, "");
+            SessionState.SetString(TerrainMaterialsKey, string.IsNullOrEmpty(saved) ? line : saved + "\n" + line);
+        }
+
+        /// <summary>
+        /// Gives back their own material to terrains a bake left without it (its temporary material is gone
+        /// after a script reload or Play mode, which shows as pink). Runs after every script reload.
+        /// </summary>
+        [InitializeOnLoadMethod]
+        private static void WatchLeftoverTerrainMaterials()
+        {
+            EditorApplication.delayCall += RestoreLeftoverTerrainMaterials;
+            EditorApplication.playModeStateChanged += change =>
+            {
+                if (change == PlayModeStateChange.EnteredEditMode)
+                {
+                    EditorApplication.delayCall += RestoreLeftoverTerrainMaterials;
+                }
+            };
+        }
+
+        private static void RestoreLeftoverTerrainMaterials()
+        {
+            {
+                // In Play mode the scene is a copy; fix it in the editor scene, after Play mode ends.
+                if (IsBaking || EditorApplication.isPlayingOrWillChangePlaymode)
+                {
+                    return;
+                }
+                string saved = SessionState.GetString(TerrainMaterialsKey, "");
+                if (string.IsNullOrEmpty(saved))
+                {
+                    return;
+                }
+                foreach (string line in saved.Split('\n'))
+                {
+                    string[] parts = line.Split('|');
+                    if (parts.Length != 2 || !GlobalObjectId.TryParse(parts[0], out GlobalObjectId id))
+                    {
+                        continue;
+                    }
+                    Terrain terrain = GlobalObjectId.GlobalObjectIdentifierToObjectSlow(id) as Terrain;
+                    Material material = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(parts[1]));
+                    if (terrain == null || material == null)
+                    {
+                        continue;
+                    }
+                    Material current = terrain.materialTemplate;
+                    if (current == null || current.name == "Cozy Bake Terrain")
+                    {
+                        terrain.materialTemplate = material;
+                        EditorUtility.SetDirty(terrain);
+                        EditorSceneManager.MarkSceneDirty(terrain.gameObject.scene);
+                        Debug.Log($"Cozy Sky: gave '{terrain.name}' its material back after an interrupted bake.");
+                    }
+                }
+                SessionState.EraseString(TerrainMaterialsKey);
+            }
+        }
+
+        private static void OnPlayModeStateChanged(PlayModeStateChange change)
+        {
+            // Runs before Unity copies the scene for Play mode.
+            if (change == PlayModeStateChange.ExitingEditMode && bake != null)
+            {
+                RestoreBakeChanges(bake);
+            }
         }
 
         private static void OnBeforeAssemblyReload()
@@ -394,6 +489,7 @@ namespace ShaderFactory.CozyShaders
             EditorApplication.update -= Tick;
             AssemblyReloadEvents.beforeAssemblyReload -= OnBeforeAssemblyReload;
             EditorSceneManager.sceneSaving -= OnSceneSaving;
+            EditorApplication.playModeStateChanged -= OnPlayModeStateChanged;
             BakeState finished = bake;
             bake = null;
             Status = message;

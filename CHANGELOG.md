@@ -30,6 +30,9 @@ that finds them by name must change.
 - Models without lightmap UVs get them on import. The Cozy shaders read their ambient occlusion and night lights
   from the lightmap, and a static model baked on its texture UVs (which overlap) came out dark and scrambled.
   **Bake Ambient Occlusion again** after updating.
+- **Bake Ambient Occlusion** no longer leaves a terrain pink. Entering Play mode during a bake puts the terrain
+  materials back first, a terrain without a material is left alone, and a bake cut off by a script reload or
+  Play mode gives each terrain its own material back afterwards.
 
 ### Added
 - **Tools > Shader Factory > Convert Selected Materials to Cozy Lit**, for materials already extracted to .mat
