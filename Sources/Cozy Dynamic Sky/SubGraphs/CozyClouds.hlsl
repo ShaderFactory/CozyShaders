@@ -194,10 +194,7 @@ void CozyClouds_float(float3 ViewDir, float3 SunDirection, float3 SunColor, floa
     float backlit = pow(saturate(cosToSun * 0.5 + 0.5), 6.0);
 
     float threshold = 1.0 - saturate(Coverage);
-    float sharpness = 2.0 + max(Contrast, 0.0) * 6.0;
-    // Each slice is thinner when there are more of them, but not by the full count, so more layers make
-    // the clouds a bit thicker and fuller instead of only smoother.
-    float sliceExponent = 3.0 / sqrt((float)layerCount);
+    float sharpness = CozyCloudsSharpness(Contrast);
 
     // A different start between slices for every pixel, so the slices blend into a soft gradient instead of
     // showing as stair steps where the view is shallow.
