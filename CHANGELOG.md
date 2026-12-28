@@ -3,6 +3,13 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] - 2026-12-28
+
+### Changed
+- Clouds travel across the sky instead of changing shape in place, most visible at a high **Cloud Speed**. The small
+  detail of the clouds used to drift against the wind, tearing their outline apart; it now moves with them and only
+  slides slowly over the large shape. The cloud shadows follow the same motion.
+
 ## [1.1.0] - 2026-12-28
 
 ### Added

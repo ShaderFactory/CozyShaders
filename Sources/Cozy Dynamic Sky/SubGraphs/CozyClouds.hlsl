@@ -45,12 +45,16 @@ float CozyCloudsFbm(float2 p)
     return value / 0.9375;
 }
 
-// Cloud shape at one slice: a large drifting shape broken up by a faster detail noise, the way the old
-// graph multiplied two Simple Noise nodes. Returns how much cloud is there, 0..1.
+// How much the detail noise slides over the large shape, as a fraction of the drift. This is what slowly changes
+// the clouds' outline while they travel; at 0 they keep the same shape forever.
+#define COZY_CLOUDS_MORPH 0.05
+
+// Cloud shape at one slice: a large shape broken up by a finer detail noise, the way the old graph multiplied
+// two Simple Noise nodes. Both drift together with the wind. Returns how much cloud is there, 0..1.
 float CozyCloudsShape(float2 uv, float2 wind, float threshold, float sharpness)
 {
     float shape = CozyCloudsFbm(uv + wind);
-    float detail = CozyCloudsFbm(uv * 3.1 - wind * 2.0);
+    float detail = CozyCloudsFbm((uv + wind * (1.0 + COZY_CLOUDS_MORPH)) * 3.1);
     float density = shape * 0.75 + detail * 0.25;
     return saturate((density - threshold) * sharpness);
 }
