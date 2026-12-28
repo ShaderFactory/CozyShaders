@@ -1,6 +1,6 @@
 {
   "name": "com.shaderfactory.cozyshaders",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "displayName": "Cozy Shaders",
   "description": "Stylized URP shaders for sky, terrain, water and surfaces, including the Cozy Dynamic Sky, Cozy Lit (the default material, applied to every imported model), Cozy Asset (layered Quiet Falls pipeline assets), Cozy Foliage (fluffy tree leaves) built on shared sub graphs, a master lit shader, a terrain shader, water and triplanar shaders.",
   "unity": "6000.2",

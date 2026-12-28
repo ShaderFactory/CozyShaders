@@ -86,8 +86,14 @@ void MainLightCookie_float(float3 WorldPos, out float3 Cookie){
 // Main Light Shadows
 //------------------------------------------------------------------------------------------------------
 
+// Cozy Shaders addition: the shadows of the Cozy Dynamic Sky's clouds.
+#ifndef SHADERGRAPH_PREVIEW
+	#include "../Cozy Dynamic Sky/SubGraphs/CozyCloudShadows.hlsl"
+#endif
+
 /*
 - Samples the Shadowmap for the Main Light, based on the World Position passed in. (Position node)
+- Cozy Shaders addition: includes the cloud shadows, so every shader that uses the Main Light Shadows subgraph has them.
 */
 void MainLightShadows_float(float3 WorldPos, half4 Shadowmask, out float ShadowAtten){
 	#ifdef SHADERGRAPH_PREVIEW
@@ -99,6 +105,10 @@ void MainLightShadows_float(float3 WorldPos, half4 Shadowmask, out float ShadowA
 		float4 shadowCoord = TransformWorldToShadowCoord(WorldPos);
 		#endif
 		ShadowAtten = MainLightShadow(shadowCoord, WorldPos, Shadowmask, _MainLightOcclusionProbes);
+		// Graphs with the Light Cookies keyword already get the clouds from the light's cookie (Main Light Cookie).
+		#if !defined(_LIGHT_COOKIES)
+		ShadowAtten *= CozyCloudShadow(WorldPos);
+		#endif
 	#endif
 }
 

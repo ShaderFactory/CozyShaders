@@ -3,6 +3,25 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-28
+
+### Added
+- **Cloud Shadows** component (next to the Sky Controller): the clouds of the Cozy Dynamic Sky cast shadows on the
+  scene. It draws a light cookie around each camera with the sky's own cloud code and Sky Profile settings, seen
+  along the sun (the moon at night), so the ground goes dark exactly where a cloud covers the sun and the shadows
+  move with the clouds and the time of day. Settings: **Strength**, **Cloud Altitude** (meters, sets the size of the
+  shadows), **Area Size** and **Resolution**.
+- New Cozy Skies (menu and prefab) have it. For a sky already in a scene, press **Add Cloud Shadows** in the Sky
+  Controller Inspector.
+- Every shader that uses the **Main Light Shadows** subgraph receives the cloud shadows (Cozy Lit, Cozy Asset, Cozy
+  Foliage, the terrain and master shaders), without new keywords. URP Lit receives them through the
+  light's cookie, if **Light Cookies** is on in the URP Asset.
+
+### Changed
+- With Cloud Shadows on, the clouds stay in place over the world while the camera moves, instead of following it.
+  Without the component the sky looks the same as before.
+- The package's assembly now references the URP assemblies.
+
 ## [1.0.0] - 2026-12-16
 
 Major version: two public shaders are renamed. Existing materials keep working (the GUIDs are the same), but code

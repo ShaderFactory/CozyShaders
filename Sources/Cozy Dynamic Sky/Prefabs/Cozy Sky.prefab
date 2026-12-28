@@ -107,6 +107,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1647722177904229156}
   - component: {fileID: 2730737324792518672}
+  - component: {fileID: 5183046627719035482}
   m_Layer: 0
   m_Name: Cozy Sky
   m_TagString: Untagged
@@ -264,3 +265,20 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &5183046627719035482
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8164276338146097172}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c81e57a94f3b4e02a6d95b7e10f4c36a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  strength: 0.7
+  cloudAltitude: 300
+  areaSize: 1000
+  resolution: 512
+  mapShader: {fileID: 4800000, guid: 6b2d0f3e8c5a4d7e9b14a7c3f05e8d21, type: 3}

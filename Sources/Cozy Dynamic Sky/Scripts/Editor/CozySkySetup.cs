@@ -135,7 +135,21 @@ namespace ShaderFactory.CozyShaders
 
             SkyController controller = registerUndo ? Undo.AddComponent<SkyController>(root) : root.AddComponent<SkyController>();
             controller.Configure(sun, moon, LoadSkyMaterial(), LoadDefaultProfile());
+            AddCloudShadows(controller, registerUndo);
             return controller;
+        }
+
+        /// <summary> Turns on the shadows of the clouds. New skies have them; older ones get them from the Inspector button. </summary>
+        public static void AddCloudShadows(SkyController controller, bool registerUndo)
+        {
+            if (registerUndo)
+            {
+                Undo.AddComponent<CloudShadows>(controller.gameObject);
+            }
+            else
+            {
+                controller.gameObject.AddComponent<CloudShadows>();
+            }
         }
 
         private static Light CreateDirectionalLight(string name, Transform parent, Color color, bool registerUndo)

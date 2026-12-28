@@ -1,0 +1,12 @@
+fileFormatVersion: 2
+guid: c81e57a94f3b4e02a6d95b7e10f4c36a
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - mapShader: {fileID: 4800000, guid: 6b2d0f3e8c5a4d7e9b14a7c3f05e8d21, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

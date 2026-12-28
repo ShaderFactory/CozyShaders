@@ -47,6 +47,7 @@ namespace ShaderFactory.CozyShaders
 
             serializedObject.ApplyModifiedProperties();
 
+            DrawCloudShadowsButton(controller);
             DrawBakedLighting(controller);
             DrawProfileSettings(controller);
         }
@@ -55,6 +56,21 @@ namespace ShaderFactory.CozyShaders
         {
             // Keep the bake progress line moving while a bake runs.
             return SkyLightingBaker.IsBaking;
+        }
+
+        // Skies made before the Cloud Shadows component existed do not have it.
+        private static void DrawCloudShadowsButton(SkyController controller)
+        {
+            if (EditorUtility.IsPersistent(controller) || controller.GetComponent<CloudShadows>() != null)
+            {
+                return;
+            }
+
+            EditorGUILayout.Space();
+            if (GUILayout.Button("Add Cloud Shadows"))
+            {
+                CozySkySetup.AddCloudShadows(controller, registerUndo: true);
+            }
         }
 
         private void DrawBakedLighting(SkyController controller)
