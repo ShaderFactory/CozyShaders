@@ -47,18 +47,20 @@ float CozyCloudsFbm(float2 p)
 // How much smaller the top layer is than the bottom one, in units of density.
 #define COZY_CLOUDS_TAPER 0.22
 
+// How far the silver lining reaches into the clouds from their outline, in units of density.
+#define COZY_CLOUDS_RIM_WIDTH 0.03
+
 // How much the detail noise slides over the large shape, as a fraction of the drift. This is what slowly changes
 // the clouds' outline while they travel; at 0 they keep the same shape forever.
 #define COZY_CLOUDS_MORPH 0.05
 
 // Cloud shape at one slice: a large shape broken up by a finer detail noise, the way the old graph multiplied
-// two Simple Noise nodes. Both drift together with the wind. Returns how much cloud is there, 0..1.
-float CozyCloudsShape(float2 uv, float2 wind, float threshold, float sharpness)
+// two Simple Noise nodes. Both drift together with the wind. Returns the density, 0..1.
+float CozyCloudsDensity(float2 uv, float2 wind)
 {
     float shape = CozyCloudsFbm(uv + wind);
     float detail = CozyCloudsFbm((uv + wind * (1.0 + COZY_CLOUDS_MORPH)) * 3.1);
-    float density = shape * 0.75 + detail * 0.25;
-    return saturate((density - threshold) * sharpness);
+    return shape * 0.75 + detail * 0.25;
 }
 
 // How far the view ray travels, from the ground, to reach the cloud layer at this altitude.
@@ -130,8 +132,10 @@ float CozyCloudsPaintOffset(float2 uv, int layer, float lod)
 }
 
 // How much cloud a ray from Origin (world space) finds in one layer, 0..1. Layer 0 is the bottom one.
+// Depth: how far inside the layer's edge the ray is, in units of density (0 = on the edge, negative = outside).
 float CozyCloudsSlice(float3 Origin, float3 Direction, int Layer, int LayerCount, float2 Wind, float Threshold,
-    float Sharpness, float Thickness, float Height, float Curvature, float Frequency, float PaintLod)
+    float Sharpness, float Thickness, float Height, float Curvature, float Frequency, float PaintLod,
+    out float Depth)
 {
     // 0 = bottom layer, 1 = top layer.
     float height01 = LayerCount > 1 ? Layer / (LayerCount - 1.0) : 0.0;
@@ -144,7 +148,8 @@ float CozyCloudsSlice(float3 Origin, float3 Direction, int Layer, int LayerCount
     // Higher layers keep only the cores.
     float layerThreshold = Threshold + height01 * COZY_CLOUDS_TAPER;
     layerThreshold -= CozyCloudsPaintOffset(uv + Wind, Layer, PaintLod);
-    return CozyCloudsShape(uv, Wind, layerThreshold, Sharpness);
+    Depth = CozyCloudsDensity(uv, Wind) - layerThreshold;
+    return saturate(Depth * Sharpness);
 }
 
 float2 CozyCloudsWind(float Speed, float Time)
@@ -187,8 +192,9 @@ float CozyCloudsCover(float3 Origin, float3 Direction, float Layers, float Cover
             break;
         }
 
+        float depth;
         float cloud = CozyCloudsSlice(Origin, Direction, layer, layerCount, wind, threshold, sharpness, Thickness, Height,
-            Curvature, Frequency, paintLod);
+            Curvature, Frequency, paintLod, depth);
         transmittance *= 1.0 - cloud;
     }
 
@@ -247,6 +253,9 @@ void CozyClouds_float(float3 ViewDir, float3 SunDirection, float3 SunColor, floa
     float scatter = CozyCloudsForwardScatter(dot(direction, sunDirection), 0.7);
     float3 rimLight = max(SunColor, 0.0) * sunAbove * scatter * max(SilverLining, 0.0);
 
+    // How far inside the outline of the whole cloud this spot is: the deepest of all the layers.
+    float cloudDepth = 0.0;
+
     // Every layer is painted over the one below it, like cut paper: each is smaller than the last, so the wide
     // bottom layers stay visible as bands of their own color around the cores.
     for (int layer = 0; layer < COZY_CLOUDS_MAX_LAYERS; layer++)
@@ -256,8 +265,10 @@ void CozyClouds_float(float3 ViewDir, float3 SunDirection, float3 SunColor, floa
             break;
         }
 
+        float depth;
         float cloud = CozyCloudsSlice(_WorldSpaceCameraPos, direction, layer, layerCount, wind, threshold, sharpness,
-            Thickness, Height, Curvature, Frequency, paintLod);
+            Thickness, Height, Curvature, Frequency, paintLod, depth);
+        cloudDepth = max(cloudDepth, depth);
         if (cloud <= 0.0)
         {
             continue;
@@ -270,9 +281,10 @@ void CozyClouds_float(float3 ViewDir, float3 SunDirection, float3 SunColor, floa
         Alpha = lerp(Alpha, 1.0, cloud);
     }
 
-    // Only the outline against the sky glows. Lighting the edge of every layer would draw a bright line between all
-    // the bands, like the lines of a contour map.
-    Color += rimLight * Alpha * (1.0 - Alpha);
+    // The glow starts at the outline against the sky and fades into the cloud. Lighting the edge of every layer
+    // instead would draw a bright line between all the bands, like the lines of a contour map.
+    float rim = exp(-cloudDepth / COZY_CLOUDS_RIM_WIDTH);
+    Color += rimLight * rim * Alpha;
 
     float strength = saturate(Opacity) * horizonFade;
     Color *= strength;

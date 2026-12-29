@@ -3,6 +3,12 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.2.2] - 2026-12-29
+
+### Fixed
+- **Cloud Silver Lining** is visible again: since 1.2.1 it only lit a line one pixel wide. The glow now starts at the
+  outline of the clouds and fades into them, strongest near the sun, still without lines between the layers.
+
 ## [1.2.1] - 2026-12-29
 
 ### Fixed
