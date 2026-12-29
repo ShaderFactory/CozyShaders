@@ -3,6 +3,24 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.6.0] - 2026-12-29
+
+First release on GitHub since 0.16.1: it gathers everything from 0.16.2 to 1.5.0 below.
+
+### Added
+- **Terrain Demo** sample (Package Manager > Cozy Shaders > Samples > Import): a terrain scene with the Cozy Dynamic
+  Sky and cloud shadows, the Cozy terrain shader with four Terrain Layers (grass, dirt, rocks, sand), two trees with
+  Cozy Foliage, Cozy Water, ten street lights marked Cozy Night Light and the baked sky ambient occlusion. Every
+  asset it uses is inside the sample folder or the package.
+- `package.json` declares its dependencies (Universal RP 17.2 or newer, which brings Shader Graph, and the Terrain
+  module), so installing from the git URL in a new project pulls in what the shaders need.
+
+### Changed
+- Names that changed since 0.16.1, for code that looks shaders up by name: the layered shader is now
+  **Cozy Asset** (`Cozy Shaders/Cozy Asset`, the former Cozy Lit / Cozy Surface Composite) and the simple surface
+  shader is now **Cozy Lit** (`Cozy Shaders/Cozy Lit`, the former Cozy Surface). Both keep their GUIDs and
+  properties, so materials keep their shader.
+
 ## [1.5.0] - 2026-12-29
 
 ### Added

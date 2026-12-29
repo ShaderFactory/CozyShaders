@@ -1,11 +1,16 @@
 {
   "name": "com.shaderfactory.cozyshaders",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "displayName": "Cozy Shaders",
-  "description": "Stylized URP shaders for sky, terrain, water and surfaces, including the Cozy Dynamic Sky, Cozy Surface (simple material) and Cozy Lit (layered assets, applied to every imported model by default) built on shared sub graphs, a master lit shader, a terrain shader, water and triplanar shaders.",
+  "description": "Stylized URP shaders from Shader Factory: the Cozy Dynamic Sky (day and night, painted clouds and cloud shadows), Cozy Lit (simple surfaces), Cozy Asset (layered assets), Cozy Foliage, Cozy Water, a terrain shader, baked sky ambient occlusion and night lights, plus master, water and triplanar shaders. Imported models get Cozy materials automatically.",
   "unity": "6000.2",
   "unityRelease": "0b5",
-  "documentationUrl": "https://github.com/RodrigoCGGomes/QuietFallsDocumentation",
+  "dependencies": {
+    "com.unity.render-pipelines.universal": "17.2.0",
+    "com.unity.modules.terrain": "1.0.0"
+  },
+  "documentationUrl": "https://github.com/ShaderFactory/CozyShaders#readme",
+  "changelogUrl": "https://github.com/ShaderFactory/CozyShaders/blob/main/CHANGELOG.md",
   "keywords": [
     "Shader Factory",
     "Sky",
@@ -16,5 +21,12 @@
     "name": "Shader Factory",
     "email": "contact@shaderfactory.com",
     "url": "https://www.shaderfactory.com"
-  }
+  },
+  "samples": [
+    {
+      "displayName": "Terrain Demo",
+      "description": "A terrain scene under the Cozy Dynamic Sky: the Cozy terrain shader with four layers, trees with Cozy Foliage, Cozy Water, street lights that switch on at night and baked sky ambient occlusion. Needs Depth Texture and Opaque Texture on in the URP Asset for the water.",
+      "path": "Samples~/Terrain Demo"
+    }
+  ]
 }

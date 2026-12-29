@@ -8,7 +8,18 @@ com.shaderfactory.cozyshaders
 ## 💻 How to install
 - In Unity, go to **Windows > Package Management > Package Manager.**
 - In the Package Manager window, click the '+' (Plus) icon in to top-left corner and choose the 'Install package from git URL...'
-- Insert this package's git URL (https://github.com/ShaderFactory/CozyShaders.git) and press 'Install'.
+- Insert this package's git URL and press 'Install'. Add `#` and a version tag to get that release:
+  `https://github.com/ShaderFactory/CozyShaders.git#v1.6.0`
+- The project must use the Universal Render Pipeline (Unity 6.2 or newer). Universal RP and Shader Graph are
+  installed with the package if they are missing.
+
+### 🏞️ Terrain Demo sample
+- In the Package Manager, select **Cozy Shaders**, open the **Samples** tab and press **Import** next to
+  **Terrain Demo**. Open `Assets/Samples/Cozy Shaders/<version>/Terrain Demo/Cozy Terrain Demo.unity`.
+- It shows the Cozy Dynamic Sky with cloud shadows, the Cozy terrain shader with four Terrain Layers, trees
+  with Cozy Foliage, Cozy Water, street lights that switch on at night and the baked sky ambient occlusion.
+  Drag **Time of Day** in the Cozy Time of Day overlay to see the whole day.
+- Cozy Water needs **Depth Texture** and **Opaque Texture** turned on in the URP Asset.
 
 ### Install from disk (while developing the package)
 - Clone this repository anywhere outside your Unity project's `Assets` folder.
@@ -57,7 +68,10 @@ Here is a list with brief descriptions of the shaders.
 
 | Name                      | Status             | Description                                                              |
 | ------------------------- | ------------------ | ----------------------------------------------------------------------   |
-| Cozy Surface Shader       | Included           | Should be used as a default shader for opaque surfaces                   |
+| Cozy Lit                  | Included           | The default shader for opaque surfaces (imported models get it)          |
+| Cozy Asset                | Included           | Layered assets: two layers blended by vertex color, optional bake map    |
+| Cozy Foliage              | Included           | Soft, fluffy tree crowns with cut-out leaves and wind                    |
+| Cozy Water                | Included           | Water that reflects the Cozy sky, with depth tint (Beer-Lambert)         |
 | Cozy Dynamic Sky          | Included           | Stylized Sky with day and night cycle                                    |                   
 | Master Shader             | Included           | Stylized lit shader built on the bundled Cyanilux custom lighting        |
 | Master Shader (Baked)     | Included           | Master Shader variant that supports baked lighting                       |
