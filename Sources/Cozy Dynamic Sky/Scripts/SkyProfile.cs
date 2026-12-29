@@ -53,6 +53,7 @@ namespace ShaderFactory.CozyShaders
         [Range(0f, 1f)] public float cloudDensity = 0.5f;
         [Range(0f, 1f)] public float cloudOpacity = 0f;
         [Min(0f)] public float cloudThickness = 1f;
+        [Tooltip("How hard the edges of the clouds and their layers are. 0 is soft, with wide painted strokes; from about 3 up they are cut like paper.")]
         [Min(0f)] public float cloudContrast = 1f;
         [Tooltip("Multiplies how fast the clouds drift.")]
         public float cloudSpeed = 1f;

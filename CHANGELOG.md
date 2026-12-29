@@ -3,6 +3,18 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.3.4] - 2026-12-29
+
+### Changed
+- The light of a low sun on the clouds is painted with the **Cloud Paint Texture** too: a few flat tones cut by its
+  strokes, instead of smooth orange patches.
+- The edges of the cloud layers are no longer on or off: the painted strokes cover them little by little, like a dry
+  brush, with tones in between.
+
+### Fixed
+- **Cloud Contrast** works again; the layers had always been cut sharp. 0 gives wide, soft strokes; from about 3 up the
+  layers are cut like paper.
+
 ## [1.3.3] - 2026-12-29
 
 ### Fixed
