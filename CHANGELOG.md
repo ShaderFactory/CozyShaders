@@ -3,6 +3,14 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.3.3] - 2026-12-29
+
+### Fixed
+- The cloud layers were drawn in the wrong order: the top layer showed in front of the ones below it. Seen from the
+  ground the bottom layer is the closest, so it now covers the higher ones, which show around and above it. The
+  underside of the clouds is round, the widest layer being a little below the middle, so the layers still show looking
+  straight up. In **Cloud Layer Colors** the left end is now the color of the underside and the right end the tops.
+
 ## [1.3.2] - 2026-12-29
 
 ### Fixed

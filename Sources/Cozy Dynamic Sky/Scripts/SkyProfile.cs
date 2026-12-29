@@ -66,7 +66,7 @@ namespace ShaderFactory.CozyShaders
         [Range(1, 32)] public int cloudLayers = 8;
         [Tooltip("How much thin cloud edges glow when the sun is behind them.")]
         [Min(0f)] public float cloudSilverLining = 1f;
-        [Tooltip("Color of the cloud layers: left is the bottom layer (the wide outer band), right is the top one (the core). At noon the colors show as picked. With a low sun they take the colors of the sky, horizon and ground, and the sun warms only the side turned to it; at night the sky tints them.")]
+        [Tooltip("Color of the cloud layers: left is the bottom layer (the underside, closest to the ground), right is the top one (the bright tops behind it). At noon the colors show as picked. With a low sun they take the colors of the sky, horizon and ground, and the sun warms only the side turned to it; at night the sky tints them.")]
         public Gradient cloudLayerColors = SkyProfileDefaults.CreateCloudLayerGradient();
         [Tooltip("Seamless hand-painted texture, in grays, that cuts the edge of every layer. Strokes lighter than the texture's average push the edge out, darker ones pull it in. Empty keeps plain edges.")]
         public Texture2D cloudPaintTexture;
