@@ -3,6 +3,14 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.3.1] - 2026-12-29
+
+### Fixed
+- Clouds under a low sun showed loose orange patches in the middle of their shade. The sun's light was worked out once,
+  on the bottom layer, and used for all of them, though the layers are shifted from one another. Each layer now finds
+  its own lit side, from the large shape of the cloud, and the painted strokes only break the passage to the shade.
+- The cloud layers still show inside the sunlit side, instead of melting into one flat orange.
+
 ## [1.3.0] - 2026-12-29
 
 ### Added

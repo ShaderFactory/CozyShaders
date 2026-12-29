@@ -50,8 +50,8 @@ float CozyCloudsFbm(float2 p)
 // How far the silver lining reaches into the clouds from their outline, in units of density.
 #define COZY_CLOUDS_RIM_WIDTH 0.03
 
-// How far toward a low sun the density is compared to find the sides turned to it.
-#define COZY_CLOUDS_SUN_STEP 0.12
+// How far toward a low sun the clouds are compared to find the sides turned to it. Wide, to follow the large shape.
+#define COZY_CLOUDS_SUN_STEP 0.3
 
 // How much the detail noise slides over the large shape, as a fraction of the drift. This is what slowly changes
 // the clouds' outline while they travel; at 0 they keep the same shape forever.
@@ -85,6 +85,12 @@ float CozyCloudsLayerDistance(float viewHeight, float altitude, float curvature)
 // place over the world while the camera moves, so their shadows on the ground line up with them. Shader globals
 // start at 0: without the component the clouds follow the camera.
 float _CozyCloudWorldScale;
+
+// The large shape of the clouds alone, without the detail: what gives them a lit and a shaded side.
+float CozyCloudsLargeShape(float2 p)
+{
+    return CozyCloudsValueNoise(p) * 0.7 + CozyCloudsValueNoise(p * 2.03 + 17.1) * 0.3;
+}
 
 // Set by the Sky Controller from the Sky Profile: the color of each layer, bottom first.
 float4 _CozyCloudLayerColors[COZY_CLOUDS_MAX_LAYERS];
@@ -147,9 +153,10 @@ float CozyCloudsPaintOffset(float2 uv, int layer, float lod)
 
 // How much cloud a ray from Origin (world space) finds in one layer, 0..1. Layer 0 is the bottom one.
 // Depth: how far inside the layer's edge the ray is, in units of density (0 = on the edge, negative = outside).
+// Uv: where the ray crosses the layer.
 float CozyCloudsSlice(float3 Origin, float3 Direction, int Layer, int LayerCount, float2 Wind, float Threshold,
     float Sharpness, float Thickness, float Height, float Curvature, float Frequency, float PaintLod,
-    out float Depth)
+    out float Depth, out float2 Uv)
 {
     // 0 = bottom layer, 1 = top layer.
     float height01 = LayerCount > 1 ? Layer / (LayerCount - 1.0) : 0.0;
@@ -158,11 +165,11 @@ float CozyCloudsSlice(float3 Origin, float3 Direction, int Layer, int LayerCount
     float3 origin = Origin * _CozyCloudWorldScale;
     altitude = max(altitude - origin.y, 0.01);
     float2 crossing = origin.xz + Direction.xz * CozyCloudsLayerDistance(Direction.y, altitude, max(Curvature, 0.0));
-    float2 uv = crossing * Frequency * 0.35;
+    Uv = crossing * Frequency * 0.35;
     // Higher layers keep only the cores.
     float layerThreshold = Threshold + height01 * COZY_CLOUDS_TAPER;
-    layerThreshold -= CozyCloudsPaintOffset(uv + Wind, Layer, PaintLod);
-    Depth = CozyCloudsDensity(uv, Wind) - layerThreshold;
+    layerThreshold -= CozyCloudsPaintOffset(Uv + Wind, Layer, PaintLod);
+    Depth = CozyCloudsDensity(Uv, Wind) - layerThreshold;
     return saturate(Depth * Sharpness);
 }
 
@@ -207,8 +214,9 @@ float CozyCloudsCover(float3 Origin, float3 Direction, float Layers, float Cover
         }
 
         float depth;
+        float2 uv;
         float cloud = CozyCloudsSlice(Origin, Direction, layer, layerCount, wind, threshold, sharpness, Thickness, Height,
-            Curvature, Frequency, paintLod, depth);
+            Curvature, Frequency, paintLod, depth, uv);
         transmittance *= 1.0 - cloud;
     }
 
@@ -239,9 +247,20 @@ float3 CozyCloudsLowSunColor(float3 LayerColor, float Height01, float Facing, fl
 {
     float3 below = lerp(CozyCloudsTint(HorizonColor, 0.55), CozyCloudsTint(_CozyCloudGroundLight.rgb, 0.55), 0.35);
     float3 ambient = lerp(below * 0.8, CozyCloudsTint(ZenithColor, 0.6) * 0.95, Height01);
-    // The layer's own color is mostly shade, so it counts less where the sun hits. Blue shade under an orange light
-    // would turn olive.
-    return lerp(LayerColor * ambient, lerp(LayerColor, 1.0, 0.75) * LowSunColor, Facing);
+    // Where the sun hits, only the brightness of the layer's color counts, so the layers still show inside the lit
+    // side. Its hue is left out: blue shade under an orange light would turn olive.
+    float brightness = lerp(dot(LayerColor, float3(0.2126, 0.7152, 0.0722)), 1.0, 0.4);
+    return lerp(LayerColor * ambient, brightness * LowSunColor, Facing);
+}
+
+// N dot L of a layer's surface and a low sun, 0..1, at Uv in the layer (with the wind). The clouds have no real
+// surface: they thin out toward their sides, so the side turned to the sun is where the large shape falls on a step
+// toward it. PaintOffset breaks the passage from light to shade into brush strokes.
+float CozyCloudsFacingSun(float2 Uv, float2 TowardSun, float PaintOffset)
+{
+    float slope = (CozyCloudsLargeShape(Uv) - CozyCloudsLargeShape(Uv + TowardSun)) / COZY_CLOUDS_SUN_STEP;
+    float facing = slope / sqrt(slope * slope + 0.15);
+    return smoothstep(0.0, 0.8, facing + PaintOffset * 1.5);
 }
 
 // ViewDir: normalized direction from the camera into the sky (world space).
@@ -291,20 +310,7 @@ void CozyClouds_float(float3 ViewDir, float3 SunDirection, float3 SunColor, floa
         * max(1.0 - smoothstep(0.2, 0.5, sunDirection.y), smoothstep(0.02, 0.35, sunSaturation));
     // Close to the horizon the sunlight is redder than the sun's own color.
     float3 lowSunColor = CozyCloudsTint(lerp(CozyCloudsTint(SunColor, 0.0), CozyCloudsTint(HorizonColor, 0.0), 0.5), 0.12);
-    float facingSun = 0.0;
-    if (lowSun > 0.0)
-    {
-        // The clouds have no real surface: their density falls toward their sides, so the side turned to the sun is
-        // where the density drops on a step toward the sun.
-        float2 towardSun = normalize(sunDirection.xz + float2(1e-5, 0.0)) * COZY_CLOUDS_SUN_STEP;
-        float altitude = max(max(Height, 0.01) - _WorldSpaceCameraPos.y * _CozyCloudWorldScale, 0.01);
-        float2 uv = (_WorldSpaceCameraPos.xz * _CozyCloudWorldScale
-            + direction.xz * CozyCloudsLayerDistance(direction.y, altitude, max(Curvature, 0.0))) * Frequency * 0.35;
-        float slope = (CozyCloudsDensity(uv, wind) - CozyCloudsDensity(uv + towardSun, wind)) / COZY_CLOUDS_SUN_STEP;
-        // The painted strokes tilt the surface too, so the light breaks up in brush strokes.
-        slope += CozyCloudsPaintOffset(uv + wind, 0, paintLod) * 4.0;
-        facingSun = saturate(slope / sqrt(slope * slope + 0.25));
-    }
+    float2 towardSun = normalize(sunDirection.xz + float2(1e-5, 0.0)) * COZY_CLOUDS_SUN_STEP;
     // Bright rim around the clouds when the sun is behind them.
     float scatter = CozyCloudsForwardScatter(dot(direction, sunDirection), 0.7);
     float3 rimLight = lerp(max(SunColor, 0.0), lowSunColor, lowSun) * sunAbove * scatter * max(SilverLining, 0.0);
@@ -322,8 +328,9 @@ void CozyClouds_float(float3 ViewDir, float3 SunDirection, float3 SunColor, floa
         }
 
         float depth;
+        float2 uv;
         float cloud = CozyCloudsSlice(_WorldSpaceCameraPos, direction, layer, layerCount, wind, threshold, sharpness,
-            Thickness, Height, Curvature, Frequency, paintLod, depth);
+            Thickness, Height, Curvature, Frequency, paintLod, depth, uv);
         cloudDepth = max(cloudDepth, depth);
         if (cloud <= 0.0)
         {
@@ -333,6 +340,12 @@ void CozyClouds_float(float3 ViewDir, float3 SunDirection, float3 SunColor, floa
         float height01 = layerCount > 1 ? layer / (layerCount - 1.0) : 1.0;
         float3 light = lerp(skyLight, max(SunColor, 0.0), sunAbove * lerp(lerp(0.3, 1.0, height01), 1.0, highSun));
         float3 layerColor = _CozyCloudLayerColors[layer].rgb * light;
+        // Each layer finds its own lit side: seen from the ground the layers are shifted from one another.
+        float facingSun = 0.0;
+        if (lowSun > 0.0)
+        {
+            facingSun = CozyCloudsFacingSun(uv + wind, towardSun, CozyCloudsPaintOffset(uv + wind, layer, paintLod));
+        }
         layerColor = lerp(layerColor, CozyCloudsLowSunColor(_CozyCloudLayerColors[layer].rgb, height01, facingSun,
             ZenithColor, HorizonColor, lowSunColor), lowSun);
         Color = lerp(Color, layerColor, cloud);
