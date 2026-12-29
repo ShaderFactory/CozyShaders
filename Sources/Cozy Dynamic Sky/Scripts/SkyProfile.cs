@@ -27,13 +27,19 @@ namespace ShaderFactory.CozyShaders
         [Min(0f)] public float sunIntensity = SkyProfileDefaults.SunIntensity;
         [Tooltip("Tints the sun sprite, together with the sun color.")]
         public Color sunDiscColor = SkyProfileDefaults.SunDiscColor;
-        [Tooltip("Radius of the sun's disc, in radians. The glow painted in the sprite reaches four times as far.")]
+        [Tooltip("Radius of the sun's disc, in radians.")]
         [Range(0f, 0.5f)] public float sunSize = SkyProfileDefaults.SunSize;
-        [Tooltip("Brightness of the sun's disc. The painted glow around it keeps the brightness it has in the sprite.")]
+        [Tooltip("Brightness of the sun's disc. The short glow painted around it keeps the brightness it has in the sprite.")]
         [Min(0f)] public float sunDiscIntensity = SkyProfileDefaults.SunDiscIntensity;
         // New profiles get the package's CozySun and CozyMoon through the default references in SkyProfile.cs.meta.
-        [Tooltip("Image of the sun with its glow, on a transparent background. The disc is in the middle and a quarter of the image wide; the glow has to end before the borders. Empty uses the package's sun.")]
+        [Tooltip("Image of the sun on a transparent background. The disc is in the middle, 70% of the image wide, with a short glow that ends before the borders. The large glow around it is below. Empty uses the package's sun.")]
         public Texture2D sunSprite;
+        [Tooltip("Color of the large soft glow the shader draws around the sun. Multiplied by the sun color.")]
+        public Color sunGlowColor = SkyProfileDefaults.SunGlowColor;
+        [Tooltip("How far the large glow reaches, in radii of the sun's disc.")]
+        [Range(1f, 20f)] public float sunGlowSize = SkyProfileDefaults.SunGlowSize;
+        [Tooltip("How strong the large glow is. 0 leaves only the short glow painted in the sprite.")]
+        [Range(0f, 2f)] public float sunGlowStrength = SkyProfileDefaults.SunGlowStrength;
 
         [Header("Moon")]
         [Tooltip("Color of the moon light.")]
@@ -42,12 +48,18 @@ namespace ShaderFactory.CozyShaders
         [Min(0f)] public float moonIntensity = SkyProfileDefaults.MoonIntensity;
         [Tooltip("Tints the moon sprite and the glow it gives the clouds.")]
         public Color moonDiscColor = SkyProfileDefaults.MoonDiscColor;
-        [Tooltip("Radius of the moon's disc, in radians. The glow painted in the sprite reaches four times as far.")]
+        [Tooltip("Radius of the moon's disc, in radians.")]
         [Range(0f, 0.5f)] public float moonSize = SkyProfileDefaults.MoonSize;
         [Tooltip("Brightness of the moon's disc. 0 hides the moon and its glow on the clouds.")]
         [Min(0f)] public float moonDiscIntensity = SkyProfileDefaults.MoonDiscIntensity;
-        [Tooltip("Image of the moon with its glow, laid out like the sun sprite. Empty uses the package's moon.")]
+        [Tooltip("Image of the moon, laid out like the sun sprite. Empty uses the package's moon.")]
         public Texture2D moonSprite;
+        [Tooltip("Color of the large soft glow the shader draws around the moon.")]
+        public Color moonGlowColor = SkyProfileDefaults.MoonGlowColor;
+        [Tooltip("How far the large glow reaches, in radii of the moon's disc.")]
+        [Range(1f, 20f)] public float moonGlowSize = SkyProfileDefaults.MoonGlowSize;
+        [Tooltip("How strong the large glow is. 0 leaves only the short glow painted in the sprite.")]
+        [Range(0f, 2f)] public float moonGlowStrength = SkyProfileDefaults.MoonGlowStrength;
 
         [Header("Ambient light (Trilight) over the day")]
         public Gradient ambientSkyColor = SkyProfileDefaults.CreateAmbientSkyGradient();
@@ -111,6 +123,9 @@ namespace ShaderFactory.CozyShaders
             look.sunSize = sunSize;
             look.sunDiscIntensity = sunDiscIntensity;
             look.sunSprite = sunSprite;
+            look.sunGlowColor = sunGlowColor;
+            look.sunGlowSize = sunGlowSize;
+            look.sunGlowStrength = sunGlowStrength;
 
             look.moonColor = moonColor;
             look.moonIntensity = moonIntensity;
@@ -118,6 +133,9 @@ namespace ShaderFactory.CozyShaders
             look.moonSize = moonSize;
             look.moonDiscIntensity = moonDiscIntensity;
             look.moonSprite = moonSprite;
+            look.moonGlowColor = moonGlowColor;
+            look.moonGlowSize = moonGlowSize;
+            look.moonGlowStrength = moonGlowStrength;
 
             look.ambientSkyColor = EvaluateGradient(ambientSkyColor, dayFraction);
             look.ambientEquatorColor = EvaluateGradient(ambientEquatorColor, dayFraction);

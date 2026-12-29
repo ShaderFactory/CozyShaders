@@ -25,6 +25,10 @@ namespace ShaderFactory.CozyShaders
         public static readonly int MoonSprite = Shader.PropertyToID("_CozyMoonSprite");
         /// <summary> x: 1 when the profile has its own sun sprite, y: the same for the moon. 0 uses the package's. </summary>
         public static readonly int SkySprites = Shader.PropertyToID("_CozySkySprites");
+        /// <summary> The large glow around the sun. rgb: its color times its strength, w: its size in radii of the disc. </summary>
+        public static readonly int SunGlow = Shader.PropertyToID("_CozySunGlow");
+        /// <summary> The same for the moon. </summary>
+        public static readonly int MoonGlow = Shader.PropertyToID("_CozyMoonGlow");
         /// <summary> The axis the sun and moon turn around, toward the right side of their sprites as they rise. </summary>
         public static readonly int SkyPathAxis = Shader.PropertyToID("_CozySkyPathAxis");
         public static readonly int StarsIntensity = Shader.PropertyToID("_CozyStarsIntensity");

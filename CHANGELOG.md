@@ -3,6 +3,17 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.8.0] - 2026-12-29
+
+### Added
+- The large glow around the sun and the moon is drawn by the sky shader: **Sun Glow Color**, **Size** and **Strength**,
+  and the same for the moon, in the Sky Profile. Strength 0 turns it off.
+
+### Changed
+- The disc of the sun and moon sprites is now 70% of the image wide instead of a quarter, with only a short glow painted
+  around it, so most of the texture goes to the disc. The sun and moon keep their size in the sky. A sprite made for
+  1.7.0 needs its middle 36% cropped out (1463 of 4096 pixels).
+
 ## [1.7.0] - 2026-12-29
 
 ### Added

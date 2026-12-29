@@ -19,6 +19,9 @@ namespace ShaderFactory.CozyShaders
         public float sunDiscIntensity;
         /// <summary> Null for the package's sun. </summary>
         public Texture2D sunSprite;
+        public Color sunGlowColor;
+        public float sunGlowSize;
+        public float sunGlowStrength;
 
         public Color moonColor;
         public float moonIntensity;
@@ -27,6 +30,9 @@ namespace ShaderFactory.CozyShaders
         public float moonDiscIntensity;
         /// <summary> Null for the package's moon. </summary>
         public Texture2D moonSprite;
+        public Color moonGlowColor;
+        public float moonGlowSize;
+        public float moonGlowStrength;
 
         public Color ambientSkyColor;
         public Color ambientEquatorColor;
@@ -83,6 +89,9 @@ namespace ShaderFactory.CozyShaders
             result.sunDiscIntensity = Mathf.Lerp(from.sunDiscIntensity, to.sunDiscIntensity, t);
             // Two sprites cannot blend: they change halfway.
             result.sunSprite = t < 0.5f ? from.sunSprite : to.sunSprite;
+            result.sunGlowColor = Color.Lerp(from.sunGlowColor, to.sunGlowColor, t);
+            result.sunGlowSize = Mathf.Lerp(from.sunGlowSize, to.sunGlowSize, t);
+            result.sunGlowStrength = Mathf.Lerp(from.sunGlowStrength, to.sunGlowStrength, t);
 
             result.moonColor = Color.Lerp(from.moonColor, to.moonColor, t);
             result.moonIntensity = Mathf.Lerp(from.moonIntensity, to.moonIntensity, t);
@@ -90,6 +99,9 @@ namespace ShaderFactory.CozyShaders
             result.moonSize = Mathf.Lerp(from.moonSize, to.moonSize, t);
             result.moonDiscIntensity = Mathf.Lerp(from.moonDiscIntensity, to.moonDiscIntensity, t);
             result.moonSprite = t < 0.5f ? from.moonSprite : to.moonSprite;
+            result.moonGlowColor = Color.Lerp(from.moonGlowColor, to.moonGlowColor, t);
+            result.moonGlowSize = Mathf.Lerp(from.moonGlowSize, to.moonGlowSize, t);
+            result.moonGlowStrength = Mathf.Lerp(from.moonGlowStrength, to.moonGlowStrength, t);
 
             result.ambientSkyColor = Color.Lerp(from.ambientSkyColor, to.ambientSkyColor, t);
             result.ambientEquatorColor = Color.Lerp(from.ambientEquatorColor, to.ambientEquatorColor, t);

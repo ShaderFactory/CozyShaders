@@ -28,6 +28,12 @@ namespace ShaderFactory.CozyShaders
         public static readonly Color MoonDiscColor = Color.white;
         public const float MoonSize = 0.035f;
         public const float MoonDiscIntensity = 1f;
+        public static readonly Color SunGlowColor = new Color(1f, 0.82f, 0.55f, 1f);
+        public const float SunGlowSize = 10f;
+        public const float SunGlowStrength = 0.7f;
+        public static readonly Color MoonGlowColor = new Color(0.7f, 0.8f, 1f, 1f);
+        public const float MoonGlowSize = 8f;
+        public const float MoonGlowStrength = 0.35f;
         public static readonly Color MoonColor = new Color(0.55f, 0.65f, 1f, 1f);
         public const float MoonIntensity = 0.15f;
         public const float FogDensity = 0.0062f;

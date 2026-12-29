@@ -445,6 +445,17 @@ namespace ShaderFactory.CozyShaders
             Shader.SetGlobalTexture(SkyShaderProperties.MoonSprite, look.moonSprite != null ? look.moonSprite : Texture2D.blackTexture);
             Shader.SetGlobalVector(SkyShaderProperties.SkySprites,
                 new Vector4(look.sunSprite != null ? 1f : 0f, look.moonSprite != null ? 1f : 0f, 0f, 0f));
+            Shader.SetGlobalVector(SkyShaderProperties.SunGlow,
+                PackGlow(look.sunGlowColor * look.sunColor, look.sunGlowStrength, look.sunGlowSize));
+            Shader.SetGlobalVector(SkyShaderProperties.MoonGlow,
+                PackGlow(look.moonGlowColor, look.moonGlowStrength, look.moonGlowSize));
+        }
+
+        private static Vector4 PackGlow(Color color, float strength, float size)
+        {
+            // Unlike SetGlobalColor, vectors are sent as they are, so convert the color here.
+            Color light = (QualitySettings.activeColorSpace == ColorSpace.Linear ? color.linear : color) * strength;
+            return new Vector4(light.r, light.g, light.b, size);
         }
 
         private static readonly Vector4[] cloudLayerColors = new Vector4[SkyShaderProperties.MaxCloudLayers];
