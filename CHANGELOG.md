@@ -3,6 +3,20 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-29
+
+### Added
+- **Handpainted_Grunge_001** (`Sources/Cozy Dynamic Sky/Textures`): a seamless hand-painted texture for the Sky
+  Profile's **Cloud Paint Texture**.
+
+### Changed
+- Clouds under a low sun (sunrise and late afternoon) are no longer tinted yellow all over. They stay white and take
+  the colors around them, the sky from above, the horizon from the sides and the ground (**Ambient Ground Color**) from
+  below, and the sun lights them as a directional light: only the side turned to it goes orange. Clouds at night and
+  under a white sun look the same.
+- **Cloud Paint Texture** is measured from its own average gray instead of from middle gray, so a light or dark texture
+  no longer makes the clouds bigger or smaller.
+
 ## [1.2.2] - 2026-12-29
 
 ### Fixed

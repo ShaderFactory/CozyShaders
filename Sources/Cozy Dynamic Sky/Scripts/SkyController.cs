@@ -355,12 +355,14 @@ namespace ShaderFactory.CozyShaders
                 cloudLayerColors[layer] = QualitySettings.activeColorSpace == ColorSpace.Linear ? color.linear : color;
             }
             Shader.SetGlobalVectorArray(SkyShaderProperties.CloudLayerColors, cloudLayerColors);
+            Shader.SetGlobalColor(SkyShaderProperties.CloudGroundLight, look.ambientGroundColor);
 
             Texture2D paint = look.cloudPaintTexture;
             bool isSrgb = paint != null && paint.isDataSRGB && QualitySettings.activeColorSpace == ColorSpace.Linear;
             Shader.SetGlobalTexture(SkyShaderProperties.CloudPaintTexture, paint != null ? paint : Texture2D.grayTexture);
             Shader.SetGlobalVector(SkyShaderProperties.CloudPaint,
-                new Vector4(paint != null ? look.cloudPaintStrength : 0f, look.cloudPaintScale, isSrgb ? 1f : 0f, 0f));
+                new Vector4(paint != null ? look.cloudPaintStrength : 0f, look.cloudPaintScale, isSrgb ? 1f : 0f,
+                    paint != null && paint.mipmapCount > 1 ? 1f : 0f));
         }
 
         private void UpdateEvents(float sunHeight)
