@@ -50,7 +50,7 @@ namespace ShaderFactory.CozyShaders
         public Color moonDiscColor = SkyProfileDefaults.MoonDiscColor;
         [Tooltip("Radius of the moon's disc, in radians.")]
         [Range(0f, 0.5f)] public float moonSize = SkyProfileDefaults.MoonSize;
-        [Tooltip("Brightness of the moon's disc. 0 hides the moon and its glow on the clouds.")]
+        [Tooltip("Brightness of the moon's disc. 0 hides the moon and its glow on the clouds. The moon is faint at sunset and sunrise on its own.")]
         [Min(0f)] public float moonDiscIntensity = SkyProfileDefaults.MoonDiscIntensity;
         [Tooltip("Image of the moon, laid out like the sun sprite. Empty uses the package's moon.")]
         public Texture2D moonSprite;

@@ -3,6 +3,14 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.8.2] - 2026-12-29
+
+### Changed
+- The moon is faint and see-through at sunset and gets stronger as the sun sinks, until the sky is dark. The same
+  backwards at dawn. Its glow and its light on the clouds follow. It depends on the height of the sun, so it works with
+  any Sky Profile.
+- Lighter colors in the hand-painted moon.
+
 ## [1.8.1] - 2026-12-29
 
 ### Changed

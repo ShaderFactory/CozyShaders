@@ -278,7 +278,7 @@ namespace ShaderFactory.CozyShaders
             }
 
             SetShaderGlobals(look, sunDirection, moonDirection, daylight);
-            SetSkySpriteGlobals(look, path * Vector3.left);
+            SetSkySpriteGlobals(look, path * Vector3.left, MoonVisibility(sunHeight));
             SetSkyGradientShapeGlobals();
             Shader.SetGlobalFloat(SkyShaderProperties.TimeOfDay, timeOfDay);
             // The shader adds 1 back, so that a scene without a Sky Controller (global left at 0) shows the
@@ -435,12 +435,12 @@ namespace ShaderFactory.CozyShaders
         }
 
         /// <summary> The images of the sun and moon. The sky shader has the package's own, for a profile without them. </summary>
-        private static void SetSkySpriteGlobals(SkyLook look, Vector3 pathAxis)
+        private static void SetSkySpriteGlobals(SkyLook look, Vector3 pathAxis, float moonVisibility)
         {
             Shader.SetGlobalVector(SkyShaderProperties.SkyPathAxis, pathAxis);
             Shader.SetGlobalColor(SkyShaderProperties.MoonDiscColor, look.moonDiscColor);
             Shader.SetGlobalFloat(SkyShaderProperties.MoonSize, look.moonSize);
-            Shader.SetGlobalFloat(SkyShaderProperties.MoonDiscIntensity, look.moonDiscIntensity);
+            Shader.SetGlobalFloat(SkyShaderProperties.MoonDiscIntensity, look.moonDiscIntensity * moonVisibility);
             Shader.SetGlobalTexture(SkyShaderProperties.SunSprite, look.sunSprite != null ? look.sunSprite : Texture2D.blackTexture);
             Shader.SetGlobalTexture(SkyShaderProperties.MoonSprite, look.moonSprite != null ? look.moonSprite : Texture2D.blackTexture);
             Shader.SetGlobalVector(SkyShaderProperties.SkySprites,
@@ -449,6 +449,21 @@ namespace ShaderFactory.CozyShaders
                 PackGlow(look.sunGlowColor * look.sunColor, look.sunGlowStrength, look.sunGlowSize));
             Shader.SetGlobalVector(SkyShaderProperties.MoonGlow,
                 PackGlow(look.moonGlowColor, look.moonGlowStrength, look.moonGlowSize));
+        }
+
+        /// <summary>
+        /// How much of the moon shows: faint and see-through while the sun is at the horizon, all of it once the sky is
+        /// dark. Below an intensity of 1 the sky shows through the moon, and its glow and its light on the clouds fade too.
+        /// </summary>
+        private static float MoonVisibility(float sunHeight)
+        {
+            const float twilightVisibility = 0.12f;
+            // Sun heights as the sine of its angle: about 3 and 30 degrees below the horizon.
+            const float fadeStart = -0.05f;
+            const float fadeEnd = -0.5f;
+            float darkness = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(fadeStart, fadeEnd, sunHeight));
+            // Squared, so the moon stays faint through the colors of the sunset and takes over after them.
+            return Mathf.Lerp(twilightVisibility, 1f, darkness * darkness);
         }
 
         private static Vector4 PackGlow(Color color, float strength, float size)
