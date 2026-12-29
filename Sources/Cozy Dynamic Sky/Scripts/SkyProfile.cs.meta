@@ -3,7 +3,8 @@ guid: 584b7ed8e5154a9cb099ada05d7402e2
 MonoImporter:
   externalObjects: {}
   serializedVersion: 2
-  defaultReferences: []
+  defaultReferences:
+  - cloudPaintTexture: {fileID: 2800000, guid: 2a1d4c5196e96e54faf256a8286cb38e, type: 3}
   executionOrder: 0
   icon: {instanceID: 0}
   userData: 

@@ -69,12 +69,13 @@ namespace ShaderFactory.CozyShaders
         [Min(0f)] public float cloudSilverLining = 1f;
         [Tooltip("Color of the cloud layers: left is the bottom layer (the underside, closest to the ground), right is the top one (the bright tops behind it). At noon the colors show as picked. With a low sun they take the colors of the sky, horizon and ground, and the sun warms only the side turned to it; at night the sky tints them.")]
         public Gradient cloudLayerColors = SkyProfileDefaults.CreateCloudLayerGradient();
+        // A new profile gets the package's Handpainted_Grunge_001 through the default reference in SkyProfile.cs.meta.
         [Tooltip("Seamless hand-painted texture, in grays, that cuts the edge of every layer. Strokes lighter than the texture's average push the edge out, darker ones pull it in. Empty keeps plain edges.")]
         public Texture2D cloudPaintTexture;
         [Tooltip("How far the painted strokes move the edges of the layers.")]
-        [Range(0f, 1f)] public float cloudPaintStrength = 0.5f;
+        [Range(0f, 1f)] public float cloudPaintStrength = 0.685f;
         [Tooltip("How many times the painted texture repeats. Bigger values make smaller strokes.")]
-        [Min(0.01f)] public float cloudPaintScale = 1f;
+        [Min(0.01f)] public float cloudPaintScale = 0.19f;
 
         /// <summary> The look of this profile at <paramref name="timeOfDayHours"/> (0 to 24). </summary>
         public SkyLook Evaluate(float timeOfDayHours)

@@ -3,6 +3,17 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.6.1] - 2026-12-29
+
+### Fixed
+- The **Default Sky Profile** had no cloud paint texture, so a sky made with the setup menu showed plain cloud
+  edges. It now uses `Handpainted_Grunge_001` (strength 0.685, scale 0.19) and the cloud layer colors are saved in
+  the asset.
+
+### Changed
+- A new Sky Profile (Create > Cozy Shaders > Sky Profile) starts with the same painted texture, strength 0.685 and
+  scale 0.19.
+
 ## [1.6.0] - 2026-12-29
 
 First release on GitHub since 0.16.1: it gathers everything from 0.16.2 to 1.5.0 below.
