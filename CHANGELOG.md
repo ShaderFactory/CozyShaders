@@ -3,6 +3,13 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.2.1] - 2026-12-29
+
+### Fixed
+- Clouds seen toward a low sun were covered in thin bright lines, like a contour map: **Cloud Silver Lining** lit the
+  edge of every layer. It now lights only the outline of the clouds against the sky.
+- The bands of the cloud layers stay crisp looking straight up, where their edges used to melt into each other.
+
 ## [1.2.0] - 2026-12-29
 
 ### Added

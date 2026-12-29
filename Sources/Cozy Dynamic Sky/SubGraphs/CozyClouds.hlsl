@@ -90,19 +90,27 @@ TEXTURE2D(_CozyCloudPaintTexture);
 // x: strength (0 = plain edges), y: repeats, z: 1 when the texture is imported as sRGB. Globals start at 0.
 float4 _CozyCloudPaint;
 
-// Which mip of the paint texture to read. Taken from the lowest layer for the whole stack, because the loop over the
-// layers cannot measure it by itself.
-float CozyCloudsPaintLod(float3 Origin, float3 Direction, float Height, float Curvature, float Frequency)
+// Measures how much of the cloud pattern one pixel covers. PaintLod: which mip of the paint texture to read.
+// PixelSharpness: the sharpest layer edge that still covers about one pixel, so far edges do not shimmer. Taken from
+// the lowest layer for the whole stack, because the loop over the layers cannot measure it by itself.
+void CozyCloudsPixelSize(float3 Origin, float3 Direction, float Height, float Curvature, float Frequency,
+    out float PaintLod, out float PixelSharpness)
 {
-    float width, texHeight;
-    _CozyCloudPaintTexture.GetDimensions(width, texHeight);
     float altitude = max(max(Height, 0.01) - Origin.y * _CozyCloudWorldScale, 0.01);
     float2 crossing = Origin.xz * _CozyCloudWorldScale
         + Direction.xz * CozyCloudsLayerDistance(Direction.y, altitude, max(Curvature, 0.0));
-    float2 texel = crossing * Frequency * 0.35 * _CozyCloudPaint.y * float2(width, texHeight);
-    float2 dx = ddx(texel);
-    float2 dy = ddy(texel);
-    return max(0.5 * log2(max(max(dot(dx, dx), dot(dy, dy)), 1e-8)), 0.0);
+    float2 uv = crossing * Frequency * 0.35;
+    float2 dx = ddx(uv);
+    float2 dy = ddy(uv);
+
+    float width, texHeight;
+    _CozyCloudPaintTexture.GetDimensions(width, texHeight);
+    float2 texels = _CozyCloudPaint.y * float2(width, texHeight);
+    float texelsPerPixel = max(length(dx * texels), length(dy * texels));
+    PaintLod = max(log2(max(texelsPerPixel, 1e-4)), 0.0);
+
+    // The narrow side of the pixel's footprint: toward the horizon it stretches a lot along the view.
+    PixelSharpness = 1.0 / max(min(length(dx), length(dy)), 1e-5);
 }
 
 // How far the painted strokes move the edge of a layer at this spot, in units of density.
@@ -144,9 +152,12 @@ float2 CozyCloudsWind(float Speed, float Time)
     return float2(1.0, 0.35) * Time * Speed * 0.01;
 }
 
-float CozyCloudsSharpness(float Contrast)
+// How steep the edge of a layer is. An edge never gets wider than half the band between two layers, or the bands
+// would melt into a gradient where they are seen large, straight up.
+float CozyCloudsSharpness(float Contrast, int LayerCount, float PixelSharpness)
 {
-    return 8.0 + max(Contrast, 0.0) * 40.0;
+    float bandSharpness = 2.0 * max(LayerCount - 1.0, 1.0) / COZY_CLOUDS_TAPER;
+    return min(max(8.0 + max(Contrast, 0.0) * 40.0, bandSharpness), max(PixelSharpness, 8.0));
 }
 
 // Clouds fade out toward the horizon, where they get too small and dense to read.
@@ -163,8 +174,10 @@ float CozyCloudsCover(float3 Origin, float3 Direction, float Layers, float Cover
     int layerCount = clamp((int)round(Layers), 1, COZY_CLOUDS_MAX_LAYERS);
     float2 wind = CozyCloudsWind(Speed, Time);
     float threshold = 1.0 - saturate(Coverage);
-    float sharpness = CozyCloudsSharpness(Contrast);
-    float paintLod = CozyCloudsPaintLod(Origin, Direction, Height, Curvature, Frequency);
+    float paintLod;
+    float pixelSharpness;
+    CozyCloudsPixelSize(Origin, Direction, Height, Curvature, Frequency, paintLod, pixelSharpness);
+    float sharpness = CozyCloudsSharpness(Contrast, layerCount, pixelSharpness);
 
     float transmittance = 1.0;
     for (int layer = 0; layer < COZY_CLOUDS_MAX_LAYERS; layer++)
@@ -217,8 +230,10 @@ void CozyClouds_float(float3 ViewDir, float3 SunDirection, float3 SunColor, floa
     int layerCount = clamp((int)round(Layers), 1, COZY_CLOUDS_MAX_LAYERS);
     float2 wind = CozyCloudsWind(Speed, Time);
     float threshold = 1.0 - saturate(Coverage);
-    float sharpness = CozyCloudsSharpness(Contrast);
-    float paintLod = CozyCloudsPaintLod(_WorldSpaceCameraPos, direction, Height, Curvature, Frequency);
+    float paintLod;
+    float pixelSharpness;
+    CozyCloudsPixelSize(_WorldSpaceCameraPos, direction, Height, Curvature, Frequency, paintLod, pixelSharpness);
+    float sharpness = CozyCloudsSharpness(Contrast, layerCount, pixelSharpness);
 
     // The Sky Controller sends the direction the sunlight travels in; the clouds need the way to the sun.
     float3 sunDirection = -normalize(SunDirection);
@@ -228,7 +243,7 @@ void CozyClouds_float(float3 ViewDir, float3 SunDirection, float3 SunColor, floa
     float3 skyLight = lerp(HorizonColor, ZenithColor, 0.5);
     // With a low sun, the bottom layers take more of the sky's color and the top ones the sun's.
     float highSun = smoothstep(0.1, 0.5, sunDirection.y);
-    // Bright rim where a layer is thin and the sun is behind it.
+    // Bright rim around the clouds when the sun is behind them.
     float scatter = CozyCloudsForwardScatter(dot(direction, sunDirection), 0.7);
     float3 rimLight = max(SunColor, 0.0) * sunAbove * scatter * max(SilverLining, 0.0);
 
@@ -250,10 +265,14 @@ void CozyClouds_float(float3 ViewDir, float3 SunDirection, float3 SunColor, floa
 
         float height01 = layerCount > 1 ? layer / (layerCount - 1.0) : 1.0;
         float3 light = lerp(skyLight, max(SunColor, 0.0), sunAbove * lerp(lerp(0.3, 1.0, height01), 1.0, highSun));
-        float3 layerColor = _CozyCloudLayerColors[layer].rgb * light + rimLight * (1.0 - cloud);
+        float3 layerColor = _CozyCloudLayerColors[layer].rgb * light;
         Color = lerp(Color, layerColor, cloud);
         Alpha = lerp(Alpha, 1.0, cloud);
     }
+
+    // Only the outline against the sky glows. Lighting the edge of every layer would draw a bright line between all
+    // the bands, like the lines of a contour map.
+    Color += rimLight * Alpha * (1.0 - Alpha);
 
     float strength = saturate(Opacity) * horizonFade;
     Color *= strength;
