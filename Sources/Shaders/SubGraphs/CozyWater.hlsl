@@ -50,9 +50,8 @@ float3 CozySkyGradient(float3 direction)
     return (zenithColor * zenithWeight + horizonColor * horizonWeight + groundColor * groundWeight) * exposure;
 }
 
-// The sun disc as the Cozy Dynamic Sky draws it, seen in one direction: the same hard-edged disc, the
-// same color and HDR intensity, and the same fade near the horizon (the sky scales it by the zenith weight).
-// A perfect mirror reflects exactly this, so the sun in the water matches the sun in the sky.
+// The sun disc as the Cozy Dynamic Sky draws it, seen in one direction: a disc of the same
+// size, color and HDR intensity with a soft edge, sinking behind the horizon. The glow of the sprite is left out.
 float3 CozySunDisc(float3 direction)
 {
     #if defined(SHADERGRAPH_PREVIEW)
@@ -60,20 +59,20 @@ float3 CozySunDisc(float3 direction)
         float3 discColor = float3(1.0, 0.95, 0.85);
         float sunSize = 0.05;
         float discIntensity = 50.0;
-        float zenithBlend = 1.0;
     #else
         // _CozySunDirection is the direction the sunlight travels; the sun itself is the other way.
         float3 towardsSun = -normalize(_CozySunDirection.xyz);
         float3 discColor = _CozySunDiscColor.rgb;
         float sunSize = _CozySunSize;
         float discIntensity = _CozySunDiscIntensity;
-        float zenithBlend = _CozySkyZenithBlend > 0.0 ? _CozySkyZenithBlend : 1.0;
     #endif
 
     // Angle in radians between the direction and the sun; inside the disc when it is under the sun size.
     float angleToSun = acos(clamp(dot(normalize(direction), towardsSun), -1.0, 1.0));
-    float insideDisc = step(angleToSun, sunSize);
-    float horizonFade = pow(saturate(direction.y), zenithBlend);
+    // As bright as this it looks close to white, like the sprite in the sky (CozySkySprites.hlsl).
+    discColor = lerp(discColor, max(discColor.r, max(discColor.g, discColor.b)), 0.45);
+    float insideDisc = 1.0 - smoothstep(sunSize * 0.86, sunSize * 1.1, angleToSun);
+    float horizonFade = smoothstep(-0.02, 0.02, direction.y);
     return discColor * discIntensity * insideDisc * horizonFade;
 }
 

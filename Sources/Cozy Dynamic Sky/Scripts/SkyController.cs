@@ -278,6 +278,7 @@ namespace ShaderFactory.CozyShaders
             }
 
             SetShaderGlobals(look, sunDirection, moonDirection, daylight);
+            SetSkySpriteGlobals(look, path * Vector3.left);
             SetSkyGradientShapeGlobals();
             Shader.SetGlobalFloat(SkyShaderProperties.TimeOfDay, timeOfDay);
             // The shader adds 1 back, so that a scene without a Sky Controller (global left at 0) shows the
@@ -431,6 +432,19 @@ namespace ShaderFactory.CozyShaders
             Shader.SetGlobalFloat(SkyShaderProperties.Daylight, daylight);
             Shader.SetGlobalColor(SkyShaderProperties.SunColor, look.sunColor);
             Shader.SetGlobalColor(SkyShaderProperties.FogColor, look.fogColor);
+        }
+
+        /// <summary> The images of the sun and moon. The sky shader has the package's own, for a profile without them. </summary>
+        private static void SetSkySpriteGlobals(SkyLook look, Vector3 pathAxis)
+        {
+            Shader.SetGlobalVector(SkyShaderProperties.SkyPathAxis, pathAxis);
+            Shader.SetGlobalColor(SkyShaderProperties.MoonDiscColor, look.moonDiscColor);
+            Shader.SetGlobalFloat(SkyShaderProperties.MoonSize, look.moonSize);
+            Shader.SetGlobalFloat(SkyShaderProperties.MoonDiscIntensity, look.moonDiscIntensity);
+            Shader.SetGlobalTexture(SkyShaderProperties.SunSprite, look.sunSprite != null ? look.sunSprite : Texture2D.blackTexture);
+            Shader.SetGlobalTexture(SkyShaderProperties.MoonSprite, look.moonSprite != null ? look.moonSprite : Texture2D.blackTexture);
+            Shader.SetGlobalVector(SkyShaderProperties.SkySprites,
+                new Vector4(look.sunSprite != null ? 1f : 0f, look.moonSprite != null ? 1f : 0f, 0f, 0f));
         }
 
         private static readonly Vector4[] cloudLayerColors = new Vector4[SkyShaderProperties.MaxCloudLayers];

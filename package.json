@@ -1,6 +1,6 @@
 {
   "name": "com.shaderfactory.cozyshaders",
-  "version": "1.6.1",
+  "version": "1.7.0",
   "displayName": "Cozy Shaders",
   "description": "Stylized URP shaders from Shader Factory: the Cozy Dynamic Sky (day and night, painted clouds and cloud shadows), Cozy Lit (simple surfaces), Cozy Asset (layered assets), Cozy Foliage, Cozy Water, a terrain shader, baked sky ambient occlusion and night lights, plus master, water and triplanar shaders. Imported models get Cozy materials automatically.",
   "unity": "6000.2",

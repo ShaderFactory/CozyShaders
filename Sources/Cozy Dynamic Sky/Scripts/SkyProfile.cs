@@ -25,16 +25,29 @@ namespace ShaderFactory.CozyShaders
         public Gradient sunColor = SkyProfileDefaults.CreateSunColorGradient();
         [Tooltip("Sun light intensity when the sun is high. It fades out on its own as the sun sets.")]
         [Min(0f)] public float sunIntensity = SkyProfileDefaults.SunIntensity;
-        [Tooltip("Color of the sun disc drawn in the sky, multiplied by the sun color.")]
+        [Tooltip("Tints the sun sprite, together with the sun color.")]
         public Color sunDiscColor = SkyProfileDefaults.SunDiscColor;
+        [Tooltip("Radius of the sun's disc, in radians. The glow painted in the sprite reaches four times as far.")]
         [Range(0f, 0.5f)] public float sunSize = SkyProfileDefaults.SunSize;
-        [Tooltip("Brightness of the sun disc drawn in the sky.")]
+        [Tooltip("Brightness of the sun's disc. The painted glow around it keeps the brightness it has in the sprite.")]
         [Min(0f)] public float sunDiscIntensity = SkyProfileDefaults.SunDiscIntensity;
+        // New profiles get the package's CozySun and CozyMoon through the default references in SkyProfile.cs.meta.
+        [Tooltip("Image of the sun with its glow, on a transparent background. The disc is in the middle and a quarter of the image wide; the glow has to end before the borders. Empty uses the package's sun.")]
+        public Texture2D sunSprite;
 
         [Header("Moon")]
+        [Tooltip("Color of the moon light.")]
         public Color moonColor = SkyProfileDefaults.MoonColor;
         [Tooltip("Moon light intensity when the moon is high.")]
         [Min(0f)] public float moonIntensity = SkyProfileDefaults.MoonIntensity;
+        [Tooltip("Tints the moon sprite and the glow it gives the clouds.")]
+        public Color moonDiscColor = SkyProfileDefaults.MoonDiscColor;
+        [Tooltip("Radius of the moon's disc, in radians. The glow painted in the sprite reaches four times as far.")]
+        [Range(0f, 0.5f)] public float moonSize = SkyProfileDefaults.MoonSize;
+        [Tooltip("Brightness of the moon's disc. 0 hides the moon and its glow on the clouds.")]
+        [Min(0f)] public float moonDiscIntensity = SkyProfileDefaults.MoonDiscIntensity;
+        [Tooltip("Image of the moon with its glow, laid out like the sun sprite. Empty uses the package's moon.")]
+        public Texture2D moonSprite;
 
         [Header("Ambient light (Trilight) over the day")]
         public Gradient ambientSkyColor = SkyProfileDefaults.CreateAmbientSkyGradient();
@@ -65,7 +78,7 @@ namespace ShaderFactory.CozyShaders
         [Min(0f)] public float cloudFrequency = 1f;
         [Tooltip("How many stacked layers make up the clouds. Each one shows as its own band of color; more cost more.")]
         [Range(1, 32)] public int cloudLayers = 8;
-        [Tooltip("How much thin cloud edges glow when the sun is behind them.")]
+        [Tooltip("How much the clouds glow when the sun or the moon is behind them, most of all along their outline.")]
         [Min(0f)] public float cloudSilverLining = 1f;
         [Tooltip("Color of the cloud layers: left is the bottom layer (the underside, closest to the ground), right is the top one (the bright tops behind it). At noon the colors show as picked. With a low sun they take the colors of the sky, horizon and ground, and the sun warms only the side turned to it; at night the sky tints them.")]
         public Gradient cloudLayerColors = SkyProfileDefaults.CreateCloudLayerGradient();
@@ -97,9 +110,14 @@ namespace ShaderFactory.CozyShaders
             look.sunDiscColor = sunDiscColor;
             look.sunSize = sunSize;
             look.sunDiscIntensity = sunDiscIntensity;
+            look.sunSprite = sunSprite;
 
             look.moonColor = moonColor;
             look.moonIntensity = moonIntensity;
+            look.moonDiscColor = moonDiscColor;
+            look.moonSize = moonSize;
+            look.moonDiscIntensity = moonDiscIntensity;
+            look.moonSprite = moonSprite;
 
             look.ambientSkyColor = EvaluateGradient(ambientSkyColor, dayFraction);
             look.ambientEquatorColor = EvaluateGradient(ambientEquatorColor, dayFraction);

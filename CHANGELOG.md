@@ -3,6 +3,27 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.7.0] - 2026-12-29
+
+### Added
+- The sun is now a sprite with a soft edge and its glow painted in (`CozySun`), instead of a disc cut in the shader
+  with jagged edges. **Sun Sprite** in the Sky Profile takes another image: the disc in the middle, a quarter of the
+  image wide, on a transparent background.
+- The sky has a moon, opposite the sun: **Moon Sprite** (`CozyMoon`), **Moon Size**, **Moon Disc Color** and
+  **Moon Disc Intensity** in the Sky Profile. Moon Disc Intensity 0 hides it.
+- Profiles made before this version show the package's sprites while their fields are empty.
+- The clouds in front of the moon glow too, weaker than in front of the sun.
+
+### Changed
+- Clouds in front of the sun shine much more: a stronger silver lining on their outline, and light that comes through
+  the cloud around the sun. **Cloud Silver Lining** scales both; 1 is now brighter than before.
+- The sun keeps its brightness down to the horizon and sinks behind it, instead of fading as it gets low. Its disc is
+  close to white, with the **Sun Disc Color** on the rim and the glow.
+- Cozy Water reflects the sun with a soft edge and the same color. The glow and the moon are not reflected.
+
+### Fixed
+- Far from the world's origin the clouds were drawn slightly off from the sun and from their shadows on the ground.
+
 ## [1.6.1] - 2026-12-29
 
 ### Fixed

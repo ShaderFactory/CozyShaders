@@ -5,6 +5,8 @@ MonoImporter:
   serializedVersion: 2
   defaultReferences:
   - cloudPaintTexture: {fileID: 2800000, guid: 2a1d4c5196e96e54faf256a8286cb38e, type: 3}
+  - sunSprite: {fileID: 2800000, guid: 7c0d5b1e94a84f6c8e2b3a6f5d9c1e47, type: 3}
+  - moonSprite: {fileID: 2800000, guid: b3e8f2a6170d4c59a4f1c86e2d7b9035, type: 3}
   executionOrder: 0
   icon: {instanceID: 0}
   userData: 

@@ -17,6 +17,16 @@ namespace ShaderFactory.CozyShaders
         public static readonly int SunDiscColor = Shader.PropertyToID("_CozySunDiscColor");
         public static readonly int SunSize = Shader.PropertyToID("_CozySunSize");
         public static readonly int SunDiscIntensity = Shader.PropertyToID("_CozySunDiscIntensity");
+        public static readonly int SunSprite = Shader.PropertyToID("_CozySunSprite");
+        public static readonly int MoonDirection = Shader.PropertyToID("_CozyMoonDirection");
+        public static readonly int MoonDiscColor = Shader.PropertyToID("_CozyMoonDiscColor");
+        public static readonly int MoonSize = Shader.PropertyToID("_CozyMoonSize");
+        public static readonly int MoonDiscIntensity = Shader.PropertyToID("_CozyMoonDiscIntensity");
+        public static readonly int MoonSprite = Shader.PropertyToID("_CozyMoonSprite");
+        /// <summary> x: 1 when the profile has its own sun sprite, y: the same for the moon. 0 uses the package's. </summary>
+        public static readonly int SkySprites = Shader.PropertyToID("_CozySkySprites");
+        /// <summary> The axis the sun and moon turn around, toward the right side of their sprites as they rise. </summary>
+        public static readonly int SkyPathAxis = Shader.PropertyToID("_CozySkyPathAxis");
         public static readonly int StarsIntensity = Shader.PropertyToID("_CozyStarsIntensity");
         public static readonly int CloudDensity = Shader.PropertyToID("_CozyCloudDensity");
         public static readonly int CloudOpacity = Shader.PropertyToID("_CozyCloudOpacity");
@@ -44,7 +54,6 @@ namespace ShaderFactory.CozyShaders
         public static readonly int TimeOfDay = Shader.PropertyToID("_CozyTimeOfDay");
         /// <summary> 0 when the sun is below the horizon, 1 when it is well above it. </summary>
         public static readonly int Daylight = Shader.PropertyToID("_CozyDaylight");
-        public static readonly int MoonDirection = Shader.PropertyToID("_CozyMoonDirection");
         public static readonly int SunColor = Shader.PropertyToID("_CozySunColor");
         public static readonly int FogColor = Shader.PropertyToID("_CozyFogColor");
 

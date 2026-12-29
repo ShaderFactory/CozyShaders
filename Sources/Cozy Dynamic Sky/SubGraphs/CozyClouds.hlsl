@@ -1,6 +1,8 @@
 #ifndef COZY_CLOUDS_INCLUDED
 #define COZY_CLOUDS_INCLUDED
 
+#include "CozyMoon.hlsl"
+
 // Layered sky clouds for the Cozy Dynamic Sky (used by the Sub_CozyClouds subgraph).
 //
 // The clouds are a stack of flat layers. Every layer is the view direction projected on a ceiling plane (xz / y), a
@@ -42,6 +44,14 @@ float CozyCloudsValueNoise(float2 p)
 
 // How far the silver lining reaches into the clouds from their outline, in units of density.
 #define COZY_CLOUDS_RIM_WIDTH 0.03
+// How far into the clouds the sun or moon behind them shines through, in units of density. Past COZY_CLOUDS_RIM_WIDTH
+// * 8 the depth is no longer exact, so keep it below that.
+#define COZY_CLOUDS_GLOW_DEPTH 0.22
+// How strong the silver lining and the light shining through are.
+#define COZY_CLOUDS_RIM_LIGHT 1.4
+#define COZY_CLOUDS_GLOW_LIGHT 0.3
+// The moon's share of both.
+#define COZY_CLOUDS_MOON_LIGHT 0.2
 
 // How far toward a low sun the clouds are compared to find the sides turned to it. Wide, to follow the large shape.
 #define COZY_CLOUDS_SUN_STEP 0.3
@@ -333,7 +343,8 @@ float CozyCloudsFacingSun(float2 Uv, float2 TowardSun, int Layer, float2 Paint)
 // closer together toward the horizon. Curvature: 0 = flat ceiling, higher = bent around a small planet.
 // Frequency: how many clouds fit in the same patch of sky (bigger =
 // smaller, busier clouds).
-// Opacity: overall strength (0 hides the clouds). SilverLining: glow of thin edges when the sun is behind.
+// Opacity: overall strength (0 hides the clouds). SilverLining: glow of the clouds, most of all of their outline, when
+// the sun or the moon is behind.
 // Color is premultiplied by Alpha: final = sky * (1 - Alpha) + Color.
 void CozyClouds_float(float3 ViewDir, float3 SunDirection, float3 SunColor, float3 ZenithColor, float3 HorizonColor,
     float Layers, float Coverage, float Thickness, float Contrast, float Speed, float Height, float Curvature, float Frequency, float Opacity,
@@ -374,8 +385,19 @@ void CozyClouds_float(float3 ViewDir, float3 SunDirection, float3 SunColor, floa
     float3 lowSunColor = CozyCloudsTint(lerp(CozyCloudsTint(SunColor, 0.0), CozyCloudsTint(HorizonColor, 0.0), 0.5), 0.12);
     float2 towardSun = normalize(sunDirection.xz + float2(1e-5, 0.0)) * COZY_CLOUDS_SUN_STEP;
     // Bright rim around the clouds when the sun is behind them.
-    float scatter = CozyCloudsForwardScatter(dot(direction, sunDirection), 0.7);
-    float3 rimLight = lerp(max(SunColor, 0.0), lowSunColor, lowSun) * sunAbove * scatter * max(SilverLining, 0.0);
+    float3 backLight = lerp(max(SunColor, 0.0), lowSunColor, lowSun) * sunAbove * max(SilverLining, 0.0);
+    float cosSun = dot(direction, sunDirection);
+    float3 rimLight = backLight * CozyCloudsForwardScatter(cosSun, 0.7) * COZY_CLOUDS_RIM_LIGHT;
+    // And the light that shines through the cloud itself, closer around the sun.
+    float3 glowLight = backLight * CozyCloudsForwardScatter(cosSun, 0.85) * COZY_CLOUDS_GLOW_LIGHT;
+    // The moon does the same at night, weaker.
+    float3 moonDirection = -normalize(_CozyMoonDirection.xyz + float3(0.0, -1e-5, 0.0));
+    float moonAbove = saturate(moonDirection.y * 4.0 + 0.25) * (1.0 - sunAbove);
+    float3 moonBackLight = max(_CozyMoonDiscColor.rgb, 0.0) * saturate(_CozyMoonDiscIntensity) * moonAbove
+        * max(SilverLining, 0.0) * COZY_CLOUDS_MOON_LIGHT;
+    float cosMoon = dot(direction, moonDirection);
+    rimLight += moonBackLight * CozyCloudsForwardScatter(cosMoon, 0.7) * COZY_CLOUDS_RIM_LIGHT;
+    glowLight += moonBackLight * CozyCloudsForwardScatter(cosMoon, 0.85) * COZY_CLOUDS_GLOW_LIGHT;
 
     // How far inside the outline of the whole cloud this spot is: the deepest of all the layers.
     float cloudDepth = 0.0;
@@ -385,6 +407,10 @@ void CozyClouds_float(float3 ViewDir, float3 SunDirection, float3 SunColor, floa
     // How deep inside the cloud the glow can still be seen, 0 when it is too weak to see at all.
     float rimBrightness = max(rimLight.r, max(rimLight.g, rimLight.b));
     float rimReach = COZY_CLOUDS_RIM_WIDTH * clamp(log(max(rimBrightness, 1e-4) / 0.004), 0.0, 4.0);
+    if (max(glowLight.r, max(glowLight.g, glowLight.b)) > 0.01)
+    {
+        rimReach = max(rimReach, COZY_CLOUDS_GLOW_DEPTH);
+    }
 
     // From the bottom layer, the closest one, to the top: each layer only shows where the ones below leave it open.
     for (int layer = 0; layer < COZY_CLOUDS_MAX_LAYERS; layer++)
@@ -426,7 +452,9 @@ void CozyClouds_float(float3 ViewDir, float3 SunDirection, float3 SunColor, floa
     // instead would draw a bright line between all the bands, like the lines of a contour map.
     Alpha = 1.0 - transmittance;
     float rim = exp(-cloudDepth / COZY_CLOUDS_RIM_WIDTH);
-    Color += rimLight * rim * Alpha;
+    // The light shining through fades with the depth too, but some of it gets through the thickest clouds.
+    float thin = saturate(1.0 - cloudDepth / COZY_CLOUDS_GLOW_DEPTH);
+    Color += (rimLight * rim + glowLight * lerp(0.35, 1.0, thin * thin)) * Alpha;
 
     float strength = saturate(Opacity) * horizonFade;
     Color *= strength;

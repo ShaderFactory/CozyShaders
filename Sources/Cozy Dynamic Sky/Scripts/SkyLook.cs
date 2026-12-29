@@ -17,9 +17,16 @@ namespace ShaderFactory.CozyShaders
         public Color sunDiscColor;
         public float sunSize;
         public float sunDiscIntensity;
+        /// <summary> Null for the package's sun. </summary>
+        public Texture2D sunSprite;
 
         public Color moonColor;
         public float moonIntensity;
+        public Color moonDiscColor;
+        public float moonSize;
+        public float moonDiscIntensity;
+        /// <summary> Null for the package's moon. </summary>
+        public Texture2D moonSprite;
 
         public Color ambientSkyColor;
         public Color ambientEquatorColor;
@@ -74,9 +81,15 @@ namespace ShaderFactory.CozyShaders
             result.sunDiscColor = Color.Lerp(from.sunDiscColor, to.sunDiscColor, t);
             result.sunSize = Mathf.Lerp(from.sunSize, to.sunSize, t);
             result.sunDiscIntensity = Mathf.Lerp(from.sunDiscIntensity, to.sunDiscIntensity, t);
+            // Two sprites cannot blend: they change halfway.
+            result.sunSprite = t < 0.5f ? from.sunSprite : to.sunSprite;
 
             result.moonColor = Color.Lerp(from.moonColor, to.moonColor, t);
             result.moonIntensity = Mathf.Lerp(from.moonIntensity, to.moonIntensity, t);
+            result.moonDiscColor = Color.Lerp(from.moonDiscColor, to.moonDiscColor, t);
+            result.moonSize = Mathf.Lerp(from.moonSize, to.moonSize, t);
+            result.moonDiscIntensity = Mathf.Lerp(from.moonDiscIntensity, to.moonDiscIntensity, t);
+            result.moonSprite = t < 0.5f ? from.moonSprite : to.moonSprite;
 
             result.ambientSkyColor = Color.Lerp(from.ambientSkyColor, to.ambientSkyColor, t);
             result.ambientEquatorColor = Color.Lerp(from.ambientEquatorColor, to.ambientEquatorColor, t);

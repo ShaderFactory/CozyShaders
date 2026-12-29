@@ -46,6 +46,7 @@ com.shaderfactory.cozyshaders
   from the Scene view's Overlays menu (the ` key).
 - The look lives in a **Sky Profile** asset (sky, horizon, sun, moon, ambient light, fog, stars and clouds).
   Press **New Profile** to make your own copy, then edit it right in the controller's Inspector.
+- The sun and the moon are sprites with their glow painted in. Set your own in the Sky Profile.
 - From code: `skyController.SetTime(hours)` from your game clock, and
   `skyController.SetProfile(otherProfile, blendSeconds)` to blend to another look. Turn on **Auto Cycle**
   to let the day run by itself while testing.
