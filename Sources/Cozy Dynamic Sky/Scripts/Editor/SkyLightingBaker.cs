@@ -376,6 +376,13 @@ namespace ShaderFactory.CozyShaders
                 if (terrain != null)
                 {
                     terrain.materialTemplate = material;
+                    // A terrain in a prefab instance can get the temporary material recorded as an override while
+                    // the bake runs. That override would keep pointing at it after it is destroyed, and the scene
+                    // (and the copy Unity makes for Play mode) would store an empty material: pink on reload.
+                    if (PrefabUtility.IsPartOfPrefabInstance(terrain))
+                    {
+                        PrefabUtility.RecordPrefabInstancePropertyModifications(terrain);
+                    }
                 }
             }
             state.terrainMaterials.Clear();
@@ -413,13 +420,60 @@ namespace ShaderFactory.CozyShaders
         private static void WatchLeftoverTerrainMaterials()
         {
             EditorApplication.delayCall += RestoreLeftoverTerrainMaterials;
+            EditorApplication.delayCall += RevertEmptyTerrainMaterials;
             EditorApplication.playModeStateChanged += change =>
             {
                 if (change == PlayModeStateChange.EnteredEditMode)
                 {
                     EditorApplication.delayCall += RestoreLeftoverTerrainMaterials;
+                    EditorApplication.delayCall += RevertEmptyTerrainMaterials;
                 }
             };
+            EditorSceneManager.sceneOpened += (scene, mode) => EditorApplication.delayCall += RevertEmptyTerrainMaterials;
+        }
+
+        /// <summary>
+        /// Terrains in prefab instances whose scene stored an empty material override (left by older bakes, see
+        /// RestoreTerrainMaterials) while their prefab has a material: drop the override, so they use the prefab's
+        /// material again instead of rendering pink.
+        /// </summary>
+        private static void RevertEmptyTerrainMaterials()
+        {
+            if (IsBaking || EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                return;
+            }
+            for (int index = 0; index < SceneManager.sceneCount; index++)
+            {
+                Scene scene = SceneManager.GetSceneAt(index);
+                if (!scene.isLoaded)
+                {
+                    continue;
+                }
+                foreach (GameObject root in scene.GetRootGameObjects())
+                {
+                    foreach (Terrain terrain in root.GetComponentsInChildren<Terrain>(true))
+                    {
+                        if (terrain.materialTemplate != null || !PrefabUtility.IsPartOfPrefabInstance(terrain))
+                        {
+                            continue;
+                        }
+                        Terrain source = PrefabUtility.GetCorrespondingObjectFromSource(terrain);
+                        if (source == null || source.materialTemplate == null)
+                        {
+                            continue;
+                        }
+                        SerializedProperty material = new SerializedObject(terrain).FindProperty("m_MaterialTemplate");
+                        if (material == null || !material.prefabOverride)
+                        {
+                            continue;
+                        }
+                        PrefabUtility.RevertPropertyOverride(material, InteractionMode.AutomatedAction);
+                        EditorSceneManager.MarkSceneDirty(scene);
+                        Debug.Log($"Cozy Sky: '{terrain.name}' had lost its material; it uses its prefab's material ('{source.materialTemplate.name}') again. Save the scene to keep it.");
+                    }
+                }
+            }
         }
 
         private static void RestoreLeftoverTerrainMaterials()
@@ -508,12 +562,35 @@ namespace ShaderFactory.CozyShaders
 
             if (finished.controller != null)
             {
+                ReloadTreeLightProbes(finished.controller.gameObject.scene);
                 // Puts the sky's ambient colours for the current time back.
                 finished.controller.Apply();
                 EditorSceneManager.MarkSceneDirty(finished.controller.gameObject.scene);
                 EditorSceneManager.SaveScene(finished.controller.gameObject.scene);
             }
             AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>
+        /// Terrains with Bake Light Probes For Trees give every tree its own baked probe, which is where the trees
+        /// read the night lights from. A terrain picks those probes up when it is enabled, so right after a bake
+        /// its trees kept the old ones (no lamp light) until the next script reload. Turning each terrain off and
+        /// on again makes it read the new ones at once.
+        /// </summary>
+        private static void ReloadTreeLightProbes(Scene scene)
+        {
+            foreach (GameObject root in scene.GetRootGameObjects())
+            {
+                foreach (Terrain terrain in root.GetComponentsInChildren<Terrain>(false))
+                {
+                    if (!terrain.enabled || !terrain.bakeLightProbesForTrees)
+                    {
+                        continue;
+                    }
+                    terrain.enabled = false;
+                    terrain.enabled = true;
+                }
+            }
         }
 
         // ---------------------------------------------------------------- Helpers

@@ -48,13 +48,33 @@ namespace ShaderFactory.CozyShaders
         public static readonly int SunColor = Shader.PropertyToID("_CozySunColor");
         public static readonly int FogColor = Shader.PropertyToID("_CozyFogColor");
 
+        // Shape of the sky gradient, copied from the sky material so reflections (Cozy Water) match the sky.
+        /// <summary> The sky material's Zenith Blend: exponent of the fade towards the zenith color. </summary>
+        public static readonly int SkyZenithBlend = Shader.PropertyToID("_CozySkyZenithBlend");
+        /// <summary> The sky material's Horizon Blend: exponent of the horizon band, higher is thinner. </summary>
+        public static readonly int SkyHorizonBlend = Shader.PropertyToID("_CozySkyHorizonBlend");
+        /// <summary> The sky material's Nadir Blend: exponent of the fade towards the ground color. </summary>
+        public static readonly int SkyNadirBlend = Shader.PropertyToID("_CozySkyNadirBlend");
+        /// <summary> The sky material's Exposure Multiplier. </summary>
+        public static readonly int SkyExposure = Shader.PropertyToID("_CozySkyExposure");
+
         // Read by the Cozy surface shaders (CozyLitBehaviour, through CozyAmbientOcclusion.hlsl).
+        /// <summary> Ambient Brightness relative to its default: 0 is the default, 1 twice as bright, -1 no ambient. </summary>
+        public static readonly int AmbientBrightness = Shader.PropertyToID("_CozyAmbientBrightness");
         /// <summary> How much darker shaded spots get: their distance below 1 is scaled by 1 + this value. </summary>
         public static readonly int AmbientOcclusionDarkness = Shader.PropertyToID("_CozyAmbientOcclusionDarkness");
         /// <summary> How far shading reaches out from corners: the occlusion is raised to the power 1 + this value. </summary>
         public static readonly int AmbientOcclusionSpread = Shader.PropertyToID("_CozyAmbientOcclusionSpread");
         /// <summary> Color of the baked night lights (the lightmap's green channel), already faded by the hour. Black turns them off. </summary>
         public static readonly int NightLights = Shader.PropertyToID("_CozyNightLights");
+        /// <summary> The night light color for objects lit by the light probes (green channel), black while the scene has no baked probes. </summary>
+        public static readonly int ProbeNightLights = Shader.PropertyToID("_CozyProbeNightLights");
+        /// <summary> Up to 16 Cozy Night Lights: xyz world position, w range. For the night light relief. </summary>
+        public static readonly int NightLightPositions = Shader.PropertyToID("_CozyNightLightPositions");
+        /// <summary> How many entries of the night light positions are in use. </summary>
+        public static readonly int NightLightCount = Shader.PropertyToID("_CozyNightLightCount");
+        /// <summary> Strength of the night light relief: 0 flat, 1 normal, higher exaggerates it. </summary>
+        public static readonly int NightLightRelief = Shader.PropertyToID("_CozyNightLightRelief");
         /// <summary> 0 to 1: how much of the occlusion also darkens direct sunlight. </summary>
         public static readonly int AmbientOcclusionOnSunlight = Shader.PropertyToID("_CozyAmbientOcclusionOnSunlight");
     }

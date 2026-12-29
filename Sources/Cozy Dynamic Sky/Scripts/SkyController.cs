@@ -48,6 +48,17 @@ namespace ShaderFactory.CozyShaders
         [Tooltip("Set the scene's fog color and density from the profile.")]
         [SerializeField] private bool driveFog = true;
 
+        /// <summary> Ambient multiplier built into the Cozy shaders, and the default of Ambient Brightness. </summary>
+        public const float DefaultAmbientBrightness = 2f;
+
+        [Header("Ambient light")]
+        [Tooltip("How bright the sky's ambient light is on every Cozy shader. 2 is the default look, 1 is about as bright as URP Lit, 0 turns the ambient off. Night lights and URP Lit materials do not change.")]
+        [Range(0f, 4f)]
+        [SerializeField] private float ambientBrightness = DefaultAmbientBrightness;
+        [Tooltip("How much of the Sky Profile's ambient color tints the shade by day. 1 uses the profile's colors as they are; lower makes the shade more neutral and brighter, like lowering the S of the color in the color picker; 0 is gray light. At night the profile's colors are always used as they are.")]
+        [Range(0f, 1f)]
+        [SerializeField] private float ambientSaturation = 0.5f;
+
         [Header("Baked ambient occlusion")]
         [Tooltip("How dark the baked occlusion is in the Cozy shaders. 0 turns it off, 1 shows it as baked, 2 makes it twice as dark, and so on.")]
         [Range(0f, 4f)]
@@ -72,6 +83,13 @@ namespace ShaderFactory.CozyShaders
         [Tooltip("Hours the lights take to fade in and out. 0 switches them at once.")]
         [Range(0f, 2f)]
         [SerializeField] private float nightLightsFadeHours = 0.25f;
+        [Tooltip("How strongly the night lights' light follows the detail of the normal maps (the side of a rock facing a lamp lit, the far side darker). 0 leaves it flat, as baked; 1 is normal; higher exaggerates it. Only at Material Quality High, in shaders that support it (the terrain).")]
+        [Range(0f, 4f)]
+        [SerializeField] private float nightLightRelief = 1f;
+
+        [Header("Quality")]
+        [Tooltip("Material Quality of the Cozy shaders (the Material Quality keyword). High adds the night light relief: the terrain's normal-map detail is shaded toward the lamps. Automatic is High on desktop and consoles and Medium on phones and tablets.")]
+        [SerializeField] private CozyMaterialQuality materialQuality = CozyMaterialQuality.Automatic;
 
         [Header("Auto cycle (Play mode only)")]
         [Tooltip("Advance the time by itself. Leave it off when a game clock calls SetTime.")]
@@ -244,10 +262,13 @@ namespace ShaderFactory.CozyShaders
 
             if (driveAmbientLight && !HoldAmbientLight)
             {
+                // A saturated blue ambient has almost no red, so grass and earth in the shade went dark and teal.
+                // Only by day: the blue of the night is wanted.
+                float saturation = Mathf.Lerp(1f, ambientSaturation, daylight);
                 RenderSettings.ambientMode = AmbientMode.Trilight;
-                RenderSettings.ambientSkyColor = look.ambientSkyColor;
-                RenderSettings.ambientEquatorColor = look.ambientEquatorColor;
-                RenderSettings.ambientGroundColor = look.ambientGroundColor;
+                RenderSettings.ambientSkyColor = ScaleSaturation(look.ambientSkyColor, saturation);
+                RenderSettings.ambientEquatorColor = ScaleSaturation(look.ambientEquatorColor, saturation);
+                RenderSettings.ambientGroundColor = ScaleSaturation(look.ambientGroundColor, saturation);
             }
 
             if (driveFog)
@@ -257,14 +278,77 @@ namespace ShaderFactory.CozyShaders
             }
 
             SetShaderGlobals(look, sunDirection, moonDirection, daylight);
+            SetSkyGradientShapeGlobals();
             Shader.SetGlobalFloat(SkyShaderProperties.TimeOfDay, timeOfDay);
             // The shader adds 1 back, so that a scene without a Sky Controller (global left at 0) shows the
             // occlusion as baked instead of none.
             Shader.SetGlobalFloat(SkyShaderProperties.AmbientOcclusionDarkness, ambientOcclusionDarkness - 1f);
+            // The shaders already multiply by the default, so only the difference to it is sent. A scene without a
+            // Sky Controller (global at 0) gets the default.
+            Shader.SetGlobalFloat(SkyShaderProperties.AmbientBrightness, ambientBrightness / DefaultAmbientBrightness - 1f);
             Shader.SetGlobalFloat(SkyShaderProperties.AmbientOcclusionSpread, ambientOcclusionSpread);
             Shader.SetGlobalFloat(SkyShaderProperties.AmbientOcclusionOnSunlight, ambientOcclusionOnSunlight);
-            Shader.SetGlobalColor(SkyShaderProperties.NightLights, nightLightColor * NightLightsAmount());
+            Color nightLights = nightLightColor * NightLightsAmount();
+            Shader.SetGlobalColor(SkyShaderProperties.NightLights, nightLights);
+            // Objects without a lightmap read the night lights from the light probes, which only hold them after
+            // the Cozy bake. Without baked probes, Unity's probes are the plain ambient: their green is not lamp light.
+            Shader.SetGlobalColor(SkyShaderProperties.ProbeNightLights, HasBakedLightProbes() ? nightLights : Color.black);
+            Shader.SetGlobalFloat(SkyShaderProperties.NightLightRelief, nightLightRelief);
+            CozyNightLight.SendToShaders(ViewerPosition());
+            ApplyMaterialQuality();
             UpdateEvents(sunHeight);
+        }
+
+        // The Material Quality keyword is global: one of these is on for every Cozy shader that has it.
+        private static readonly string[] MaterialQualityKeywords =
+        {
+            "MATERIAL_QUALITY_HIGH", "MATERIAL_QUALITY_MEDIUM", "MATERIAL_QUALITY_LOW",
+        };
+
+        /// <summary> The Material Quality in use: Automatic resolved for the platform the game runs on. </summary>
+        public CozyMaterialQuality EffectiveMaterialQuality
+        {
+            get
+            {
+                if (materialQuality != CozyMaterialQuality.Automatic)
+                {
+                    return materialQuality;
+                }
+
+                return Application.isMobilePlatform ? CozyMaterialQuality.Medium : CozyMaterialQuality.High;
+            }
+        }
+
+        private void ApplyMaterialQuality()
+        {
+            CozyMaterialQuality quality = EffectiveMaterialQuality;
+            string wanted = quality == CozyMaterialQuality.Low ? MaterialQualityKeywords[2]
+                : quality == CozyMaterialQuality.Medium ? MaterialQualityKeywords[1]
+                : MaterialQualityKeywords[0];
+            if (Shader.IsKeywordEnabled(wanted))
+            {
+                return;
+            }
+
+            foreach (string keyword in MaterialQualityKeywords)
+            {
+                Shader.DisableKeyword(keyword);
+            }
+            Shader.EnableKeyword(wanted);
+        }
+
+        // Where the scene is seen from, to pick the closest lamps when there are more than the shaders take.
+        private static Vector3 ViewerPosition()
+        {
+#if UNITY_EDITOR
+            if (!Application.isPlaying && UnityEditor.SceneView.lastActiveSceneView != null
+                && UnityEditor.SceneView.lastActiveSceneView.camera != null)
+            {
+                return UnityEditor.SceneView.lastActiveSceneView.camera.transform.position;
+            }
+#endif
+            Camera mainCamera = Camera.main;
+            return mainCamera != null ? mainCamera.transform.position : Vector3.zero;
         }
 
         private SkyLook EvaluateLook()
@@ -309,6 +393,15 @@ namespace ShaderFactory.CozyShaders
             {
                 light.enabled = shouldBeOn;
             }
+        }
+
+        /// <summary> Scales the saturation and keeps the hue and value, so a less saturated color is also a brighter one. </summary>
+        private static Color ScaleSaturation(Color color, float scale)
+        {
+            Color.RGBToHSV(color, out float hue, out float saturation, out float value);
+            Color result = Color.HSVToRGB(hue, saturation * scale, value, true);
+            result.a = color.a;
+            return result;
         }
 
         private static void SetShaderGlobals(SkyLook look, Vector3 sunDirection, Vector3 moonDirection, float daylight)
@@ -367,6 +460,34 @@ namespace ShaderFactory.CozyShaders
                     paint != null && paint.mipmapCount > 1 ? 1f : 0f));
         }
 
+        // Names of the gradient settings on the Cozy Dynamic Sky material.
+        private static readonly int SkyMaterialZenithBlend = Shader.PropertyToID("_ZenithBlend");
+        private static readonly int SkyMaterialHorizonBlend = Shader.PropertyToID("_HorizonBlend");
+        private static readonly int SkyMaterialNadirBlend = Shader.PropertyToID("_NadirBlend");
+        private static readonly int SkyMaterialExposure = Shader.PropertyToID("_ExposureMultiplier");
+
+        /// <summary>
+        /// The gradient's shape lives on the sky material, not in the profile. Copy it to globals so
+        /// shaders that reflect the sky (Cozy Water) draw the same gradient as the sky itself.
+        /// </summary>
+        private void SetSkyGradientShapeGlobals()
+        {
+            Shader.SetGlobalFloat(SkyShaderProperties.SkyZenithBlend, ReadSkyMaterialFloat(SkyMaterialZenithBlend, 1f));
+            Shader.SetGlobalFloat(SkyShaderProperties.SkyHorizonBlend, ReadSkyMaterialFloat(SkyMaterialHorizonBlend, 6f));
+            Shader.SetGlobalFloat(SkyShaderProperties.SkyNadirBlend, ReadSkyMaterialFloat(SkyMaterialNadirBlend, 1f));
+            Shader.SetGlobalFloat(SkyShaderProperties.SkyExposure, ReadSkyMaterialFloat(SkyMaterialExposure, 1f));
+        }
+
+        private float ReadSkyMaterialFloat(int propertyId, float defaultValue)
+        {
+            if (skyMaterial == null || !skyMaterial.HasProperty(propertyId))
+            {
+                return defaultValue;
+            }
+
+            return skyMaterial.GetFloat(propertyId);
+        }
+
         private void UpdateEvents(float sunHeight)
         {
             bool sunUp = sunHeight > 0f;
@@ -411,6 +532,13 @@ namespace ShaderFactory.CozyShaders
             const float fadeStart = -0.02f;
             const float fadeEnd = 0.2f;
             return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(fadeStart, fadeEnd, height));
+        }
+
+        /// <summary> True when the scene's lighting data holds baked light probes (the Cozy bake fills them). </summary>
+        private static bool HasBakedLightProbes()
+        {
+            LightProbes probes = LightmapSettings.lightProbes;
+            return probes != null && probes.count > 0;
         }
 
         /// <summary> 0 to 1: how far the night lights are switched on at the current time. </summary>

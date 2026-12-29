@@ -216,8 +216,9 @@ namespace ShaderFactory.CozyShaders
 
             Texture baseMap = GetTexture(material, "_BaseMap", "_MainTex");
             Vector2 tiling = GetTiling(material, "_BaseMap", "_MainTex");
-            Color baseColor = GetColor(material, Color.white, "_BaseColor", "_Color");
 
+            // The Leaf Color is left at the shader's neutral default: the artist picks it in the material. The
+            // model's own color is usually white or a stand-in, not the intended leaf color.
             material.shader = foliage;
             material.shaderKeywords = new string[0];
             material.renderQueue = -1; // the shader's queue (alpha test)
@@ -227,7 +228,6 @@ namespace ShaderFactory.CozyShaders
                 material.SetTexture("_BaseMap", baseMap);
                 material.SetTextureScale("_BaseMap", tiling);
             }
-            SetColor(material, "_Tint", baseColor);
         }
 
         // Lightmap UVs for meshes that have none (see the class summary for why the Cozy shaders need them).

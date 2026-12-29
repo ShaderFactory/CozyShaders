@@ -3,6 +3,31 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.5.0] - 2026-12-29
+
+### Added
+- **Ambient Saturation** on the Sky Controller (0 to 1, default 0.5), also in **Cozy Shader Scene Settings > Time >
+  Ambient Light**: how much of the Sky Profile's ambient color tints the shade by day. 1 is the profile's color as it is.
+
+### Changed
+- Shade is brighter and more neutral by day. The saturated blue of the ambient sky color has almost no red, so grass and
+  earth out of the sun went dark and teal, however high the brightness. The profile itself, the sky, the clouds and the
+  night do not change. It sets the scene's ambient light, so URP Lit materials follow it too.
+
+## [1.4.0] - 2026-12-29
+
+### Added
+- **Ambient Brightness** on the Sky Controller (0 to 4, default 2), also in **Cozy Shader Scene Settings > Time >
+  Ambient Light**: how bright the sky's ambient light is on every Cozy shader at once (Cozy Lit, Cozy Asset, Cozy
+  Foliage, Cozy Water, the terrain and master shaders). The terrain's **Ambient Boost** still works on top, per material.
+
+### Changed
+- **Cozy Lighting** and **Cozy Foliage Lighting** multiply the ambient light by 2 again, as in the first version of the
+  graph, instead of 1.5: shade is a third brighter by default.
+- The baked ambient occlusion no longer darkens a surface just for being tilted. A wall sees only half of the sky, so
+  open walls and cliffs lost about half of their ambient light and, through **On Sunlight**, of their sun. Now only
+  corners, contact points and undersides go dark. No new bake is needed.
+
 ## [1.3.5] - 2026-12-29
 
 ### Changed
@@ -106,7 +131,7 @@ All notable changes to Cozy Shaders are recorded here. The package follows
 - New Cozy Skies (menu and prefab) have it. For a sky already in a scene, press **Add Cloud Shadows** in the Sky
   Controller Inspector.
 - Every shader that uses the **Main Light Shadows** subgraph receives the cloud shadows (Cozy Lit, Cozy Asset, Cozy
-  Foliage, the terrain and master shaders), without new keywords. URP Lit receives them through the
+  Foliage, Cozy Water, the terrain and master shaders), without new keywords. URP Lit receives them through the
   light's cookie, if **Light Cookies** is on in the URP Asset.
 
 ### Changed
@@ -114,49 +139,118 @@ All notable changes to Cozy Shaders are recorded here. The package follows
   Without the component the sky looks the same as before.
 - The package's assembly now references the URP assemblies.
 
-## [1.0.0] - 2026-12-16
+## [1.0.0] - 2026-12-19
 
-Major version: two public shaders are renamed. Existing materials keep working (the GUIDs are the same), but code
-that finds them by name must change.
+### Removed
+- **MasterShader_Terrain** properties that did nothing or were left over from the old master shader: **Basecolor**
+  (texture, connected to nothing), **Metallic** (no node), **Basecolor Override** (debug blend), **Roughness**
+  (texture: one map stretched over the whole terrain; each layer's shine comes from its Terrain Layer Smoothness) and
+  **BAKE MITIGATIOIN** (swapped the ambient light for a flat color). Materials that set them keep looking the same
+  with the defaults.
 
 ### Changed
-- **Cozy Lit** is now the default Cozy material for ordinary models: one color map on UV0 as the model has it,
-  normal map, roughness and metal (`Sources/Shaders/Cozy Lit.shadergraph`, shader "Cozy Shaders/Cozy Lit"). It is
-  the former **CozySurface** (same GUID, so its materials keep working and are now called Cozy Lit). Its Tint
-  starts white instead of grey.
-- The layered asset shader that was called Cozy Lit (and before that Cozy Surface Composite) is now **Cozy Asset**
-  (`Sources/Shaders/Cozy Asset.shadergraph`, shader "Cozy Shaders/Cozy Asset", same GUID). It is only for Quiet
-  Falls pipeline assets: UV0 in meters, Tile Size, two layers, bake map. Code that called
-  `Shader.Find("Cozy Shaders/Cozy Lit")` for it must use "Cozy Shaders/Cozy Asset", and anything that loaded the
-  graph by path should use its GUID, `d68fa224a7e945d5ab93ab426c6c6a12`.
-- **Create > Shader Factory > Cozy Lit Material** creates the new Cozy Lit.
-
-### Fixed
-- Imported models really get Cozy shaders now. The 0.16.0 importer used a callback (OnPostprocessMaterial) that
-  Unity 6 does not call for model materials, so models stayed on URP Lit. Every model material now becomes Cozy
-  Lit (keeping the file's color texture, color, normal map, smoothness and metallic), and a material
-  whose **CozyShader** custom property is "Foliage" becomes Cozy Foliage. The property travels in the FBX (in
-  Blender: Material Properties > Custom Properties, exported with Custom Properties on); the Quiet Falls tree
-  creator writes it. A material without it gets Cozy Lit, whatever its name or folder. The importer's version changed, so Unity reimports every model once.
-- Models without lightmap UVs get them on import. The Cozy shaders read their ambient occlusion and night lights
-  from the lightmap, and a static model baked on its texture UVs (which overlap) came out dark and scrambled.
-  **Bake Ambient Occlusion again** after updating.
-- **Bake Ambient Occlusion** no longer leaves a terrain pink. Entering Play mode during a bake puts the terrain
-  materials back first, a terrain without a material is left alone, and a bake cut off by a script reload or
-  Play mode gives each terrain its own material back afterwards.
+- **MasterShader_Terrain** material Inspector is regrouped: **Terrain Look** (Color Tint, Roughness Bias, Ambient
+  Boost, Height Strength, Height Transition) and **Variation** (the noise that hides the repetition: **Variation
+  Tiling**, **Variation Rotation**, **Variation Scale 1** and **2**, formerly Tiling, Rotation, Scale1 and Scale2;
+  reference names unchanged, so saved values are kept). The per-layer values Unity fills in from the Terrain Layers
+  (`_Smoothness0-3`, `_NormalScale0-3`, `_LayerHasMask0-3`) are no longer shown in the material, where editing them
+  did nothing.
+- **MasterShader_Terrain** sizes each Terrain Layer by its own **Size** (the Terrain Layer asset's tile size, in
+  meters per repeat), so every layer can have its own scale and is set in Unity. Before, every layer used the
+  material's **Tiling** (applied twice: 10 meant one repeat every 4 m on a 400 m terrain). Tiling (now **Variation Tiling**) only sets
+  the scale of the noise variation that hides the repetition. Terrains whose layers keep Unity's default Size will
+  look different: set each layer's Size to the size you want.
+- **MasterShader_Terrain** maps its Terrain Layers triplanar (`Sources/Terrain/CozyTerrainTriplanar.hlsl`): flat
+  ground keeps the top-down projection (with the same noise variation as before), while slopes and cliffs
+  are projected from the sides with the texture's up always pointing up. Rocks no longer show upside down or
+  sideways on slopes facing north, east or west, and cliffs are no longer stretched. The normal maps follow each
+  projection.
 
 ### Added
-- **Tools > Shader Factory > Convert Selected Materials to Cozy Lit**, for materials already extracted to .mat
-  files (URP Lit, Standard or Cozy Asset ones). The importer never touches extracted materials.
-- **Cozy Foliage** (`Sources/Shaders/Cozy Foliage.shadergraph`, shader "Cozy Shaders/Cozy Foliage") for fluffy
-  tree crowns made of leaf cards. Lit by Cozy Lighting like the other Cozy shaders (Unlit target, Cozy ambient
-  occlusion, night lights), the leaf shape is cut out of the **Leaf Texture** alpha (**Alpha Cutoff**) and both
-  sides of the cards are drawn.
-  - **Spherize** bends the normals from the mesh towards **Crown Center** (object space), so the crown is lit like
-    one soft ball. Meshes from the Blender tree creator already have these normals baked, so it can stay at 0.
-  - Wind: vertex color R sets how much each vertex sways (0 at the trunk base, 1 at the leaf tips). **Wind
-    Strength**, **Wind Speed**, **Wind Flutter** (small leaf shake) and **Wind Direction** (world space).
-  - Vertex color G darkens the inside of the crown, scaled by **Occlusion Strength**.
+- **Cozy Shader Scene Settings > Time > Clouds > Density**: the Sky Profile's cloud density (0 to 1), next to the
+  fog density, undoable and saved in the profile.
+- **Cozy Water** (`Cozy Shaders/Cozy Water`, first step, reflection only): mirrors the view ray on the surface and
+  reads the reflected direction from the Cozy Dynamic Sky's gradient (zenith, horizon and ground colors) plus the
+  sun disc, with the sky's own disc math (size, color, HDR intensity, fade near the horizon). The water body is
+  black for now; the reflection is added on top, weighted by Schlick's Fresnel for water (2% looking straight
+  down, nearly all at grazing angles). Stars, clouds and the moon are not reflected. The math is in
+  `CozyWater.hlsl` (`CozySkyReflection`). The old `WaterShader` is unchanged.
+- **Cozy Water** water body (transparent surface; needs Depth Texture and Opaque Texture on in the URP Asset):
+  the ground is seen through the water and absorbed per channel along the view path (Beer-Lambert), so
+  shallows show a tinted ground and deep water fades to the water color. **Water** properties: **Shallow
+  Color** (`_ShallowColor`, also the tint of the ground), **Deep Color** (`_DeepColor`), **Depth Gradient**
+  (`_DepthGradient`, meters from shallow to deep), **Visibility** (`_Visibility`, meters until the ground
+  disappears) and **Refraction Strength** (`_RefractionStrength`, no visible effect until the surface has
+  normals). The water color is lit by Cozy Lighting (sun, shadows, night lights, fog). The sky reflection is
+  added on top and the water body is dimmed by 1 - Fresnel, so looking down shows the water and grazing views
+  show the sky.
+- The Sky Controller now copies the sky material's gradient shape to globals (`_CozySkyZenithBlend`,
+  `_CozySkyHorizonBlend`, `_CozySkyNadirBlend`, `_CozySkyExposure`) so reflections draw the same gradient as the sky.
+- **Cozy Foliage > Shadows > Self Shadow Offset** (meters, 0 to 5, default 1.5): the leaves read the sun's shadow
+  from a point moved this far toward the sun, so the crown no longer shadows itself (no dark blotches inside it)
+  while houses, hills and other trees still shadow it. 0 is the old look.
+- **Cozy Foliage > Leaf Color** (`_LeafColor`, neutral gray by default) replaces **Tint** (`_Tint`): it is the color
+  of the leaves, picked in the material. **Texture Color** (`_UseTextureColor`, 0 to 1, default 0): at 0 the leaves
+  are exactly the Leaf Color and the leaf texture only cuts out their shape (no dark edges from the texture); at 1
+  the Leaf Color multiplies the texture's own color, for painted leaf textures. Materials that used Tint get the
+  default Leaf Color and must be set again. The model importer no longer copies the model's color into foliage
+  materials.
+- **Cozy Foliage** translucency: sunlight (and moonlight) shines through the leaves. Looking toward the light the
+  crown glows, brightest on the edge of the crown that faces the sun; the shaded side of the crown gets a soft fill; the thin outer leaves pass
+  more light than the dense inside (the crown occlusion vertex color); shadows dim it without killing it. New
+  material settings **Translucency** (0 to 3, default 1), **Translucency Color** (multiplies the leaf color,
+  default white) and **Translucency Sharpness** (1 to 16, default 4: how tight the glow is around the light).
+- **Cozy Foliage** now lights its leaves with the new **Cozy Foliage Lighting** subgraph
+  (`Sources/Shaders/SubGraphs/CozyFoliageLighting.shadersubgraph`): the Cozy Lighting without the specular
+  highlight, the two reflection cubemap reads and the metallic mix, which leaves (always rough, never metallic)
+  did not show but paid for on every pixel. Additional lights add diffuse light only. The look is otherwise the
+  same, minus the faint 10% reflection overlay.
+- **Night light relief** on **MasterShader_Terrain**: the baked light of the Cozy Night Lights now follows the
+  normal-map detail (the side of a rock facing a lamp is lit, the far side darker), instead of lying flat on it.
+  The lightmap keeps the sky in red and the night lights in green as before; the Sky Controller now also sends
+  where the night lights are (up to 16, the closest to the camera when there are more), and the shader shades the
+  detail toward them, keeping the baked amount of light. It only runs where night light reaches, and only at
+  Material Quality **High**. **Sky Controller > Night lights > Night Light Relief** (0 to 4, default 1) sets how
+  strong it is (0 = flat, as baked); also in **Cozy Shader Scene Settings > Time > Night Lights > Relief**. New `CozyAmbientRelief` function in `CozyAmbientOcclusion.hlsl` for other shaders.
+- **Sky Controller > Quality > Material Quality** (Automatic, High, Medium, Low) sets the Material Quality keyword
+  of the Cozy shaders. Automatic is High on desktop and consoles and Medium on phones and tablets, so the night
+  light relief is left out on mobile (not even compiled into the variant in use).
+- **Cozy Night Light** now also works in Edit mode (`[ExecuteAlways]`), so the Scene view shows the relief.
+- **MasterShader_Terrain** height blend: where Terrain Layers are painted over each other, the higher parts of each
+  texture win (rocks poke through the grass, grass settles between them) instead of the two fading into each other.
+  The height comes from each Terrain Layer's **Mask Map** (blue channel, Unity's convention; a grayscale height map
+  works as it is). Layers without a Mask Map count as mid height. The height pushes the painted edge out where the
+  texture is high and pulls it in where it is low: **Height Strength** (new, 0 to 2, default 1) sets how far, and
+  **Height Transition** (new, 0 to 1, default 0.1) how soft the hand-over is (lower is crisper). A layer never shows
+  where it is not painted. Roughness still follows the plain painted mix.
+
+- The Scene view overlay is now **Cozy Shader Scene Settings**, with two tabs: **Time** (the time of day, fog and
+  ambient occlusion controls it had before) and **Terrain**. The Terrain tab has buttons that select the terrain's
+  material and the terrain object together with its prefab asset; **Look** sliders that edit the terrain material
+  (Height Strength, Height Transition, Ambient Boost, Roughness Bias, Color Tint); and **Layers**, one block per
+  Terrain Layer with its **Size**, **Normal Scale** and **Smoothness** (edits the Terrain Layer asset). Changes can be
+  undone. The terrain is the selected one, or else the active one. The open tab is remembered.
+
+### Fixed
+- Right after a Cozy bake, terrain trees showed no night lamp light until the next script reload: terrains
+  with Bake Light Probes For Trees only read their per-tree probes when enabled. The baker now turns those
+  terrains off and on when it finishes.
+- Objects without a lightmap (terrain trees, props that are not Static) turned red after baking ambient occlusion,
+  and green next to night lights: their ambient came from the light probes, which that bake fills with the packed
+  occlusion (red) and night lights (green). Cozy Lighting and Cozy Foliage Lighting now give them the Cozy ambient
+  (the Sky Controller's sky, equator and ground colors), like lightmapped objects. The night lights do still reach
+  them: their green is read from the light probes (the new `_CozyProbeNightLights` global, which the Sky Controller
+  sets to the night light color while the scene has baked light probes, and to black otherwise).
+- A terrain inside a prefab instance could lose its material after baking ambient occlusion (pink terrain, often
+  noticed after leaving Play mode): the bake's temporary terrain material was kept as a prefab override that saved
+  as empty. The bake now records the terrain's own material back, and a terrain whose scene stored an empty material
+  override while its prefab has one gets the prefab's material back when the scene opens, after scripts reload and
+  after Play mode (logged; save the scene to keep it).
+- **MasterShader_Terrain** now uses each Terrain Layer's **Normal Scale** (Unity's `_NormalScale0`-`_NormalScale3`,
+  mixed by the painted layers). Before, the normal maps were applied at full strength and the slider did nothing.
+- **MasterShader_Terrain**: the third Terrain Layer's normal map (`_Normal2`) used the terrain's own UV, stretched
+  over the whole terrain, so it showed as large light and dark patches instead of following its color texture. It
+  now uses the same UV as the other layers.
 
 ## [0.16.2] - 2026-12-16
 

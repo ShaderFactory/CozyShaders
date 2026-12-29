@@ -225,6 +225,9 @@
         },
         {
             "m_Id": "e4a772ce0fd54b4586b2c588d98db0a6"
+        },
+        {
+            "m_Id": "db6c2c2447696dba7a34c58f16cb4940"
         }
     ],
     "m_GroupDatas": [
@@ -291,7 +294,7 @@
             },
             "m_InputSlot": {
                 "m_Node": {
-                    "m_Id": "622294e8bcd2418e97a375232c0063c9"
+                    "m_Id": "db6c2c2447696dba7a34c58f16cb4940"
                 },
                 "m_SlotId": 0
             }
@@ -1051,12 +1054,26 @@
                 },
                 "m_SlotId": 0
             }
+        },
+        {
+            "m_OutputSlot": {
+                "m_Node": {
+                    "m_Id": "db6c2c2447696dba7a34c58f16cb4940"
+                },
+                "m_SlotId": 1
+            },
+            "m_InputSlot": {
+                "m_Node": {
+                    "m_Id": "622294e8bcd2418e97a375232c0063c9"
+                },
+                "m_SlotId": 0
+            }
         }
     ],
     "m_VertexContext": {
         "m_Position": {
             "x": 1102.9998779296875,
-            "y": 2033.0
+            "y": 2033
         },
         "m_Blocks": [
             {
@@ -1073,7 +1090,7 @@
     "m_FragmentContext": {
         "m_Position": {
             "x": 1094.999755859375,
-            "y": 2232.0
+            "y": 2232
         },
         "m_Blocks": [
             {
@@ -8228,3 +8245,94 @@
     },
     "m_Labels": []
 }
+
+{
+    "m_SGVersion": 0,
+    "m_Type": "UnityEditor.ShaderGraph.Vector3MaterialSlot",
+    "m_ObjectId": "1948e0aaf37a3de04bab99822e604f4f",
+    "m_Id": 0,
+    "m_DisplayName": "Ambient",
+    "m_SlotType": 0,
+    "m_Hidden": false,
+    "m_ShaderOutputName": "Ambient",
+    "m_StageCapability": 3,
+    "m_Value": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+    },
+    "m_DefaultValue": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+    },
+    "m_Labels": []
+}
+
+{
+    "m_SGVersion": 0,
+    "m_Type": "UnityEditor.ShaderGraph.Vector3MaterialSlot",
+    "m_ObjectId": "2d5a37c393c054fe0e1ecb5498380d4a",
+    "m_Id": 1,
+    "m_DisplayName": "Out",
+    "m_SlotType": 1,
+    "m_Hidden": false,
+    "m_ShaderOutputName": "Out",
+    "m_StageCapability": 3,
+    "m_Value": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+    },
+    "m_DefaultValue": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+    },
+    "m_Labels": []
+}
+
+{
+    "m_SGVersion": 1,
+    "m_Type": "UnityEditor.ShaderGraph.CustomFunctionNode",
+    "m_ObjectId": "db6c2c2447696dba7a34c58f16cb4940",
+    "m_Group": {
+        "m_Id": ""
+    },
+    "m_Name": "CozyAmbientBrightness (Custom Function)",
+    "m_DrawState": {
+        "m_Expanded": true,
+        "m_Position": {
+            "serializedVersion": "2",
+            "x": -2340,
+            "y": 2244,
+            "width": 230,
+            "height": 100
+        }
+    },
+    "m_Slots": [
+        {
+            "m_Id": "1948e0aaf37a3de04bab99822e604f4f"
+        },
+        {
+            "m_Id": "2d5a37c393c054fe0e1ecb5498380d4a"
+        }
+    ],
+    "synonyms": [
+        "code",
+        "HLSL"
+    ],
+    "m_Precision": 0,
+    "m_PreviewExpanded": false,
+    "m_DismissedVersion": 0,
+    "m_PreviewMode": 0,
+    "m_CustomColors": {
+        "m_SerializableColors": []
+    },
+    "m_SourceType": 0,
+    "m_FunctionName": "CozyAmbientBrightness",
+    "m_FunctionSource": "172ee4dad8024cf3b3d8c07caaaaa2d4",
+    "m_FunctionSourceUsePragmas": true,
+    "m_FunctionBody": "Enter function body here..."
+}
+
