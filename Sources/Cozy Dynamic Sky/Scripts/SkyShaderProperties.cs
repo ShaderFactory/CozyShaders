@@ -32,6 +32,7 @@ namespace ShaderFactory.CozyShaders
         public static readonly int CloudLayerColors = Shader.PropertyToID("_CozyCloudLayerColors");
         /// <summary> The light the ground sends back up to the clouds. </summary>
         public static readonly int CloudGroundLight = Shader.PropertyToID("_CozyCloudGroundLight");
+        public static readonly int CloudNoiseTexture = Shader.PropertyToID("_CozyCloudNoiseTexture");
         public static readonly int CloudPaintTexture = Shader.PropertyToID("_CozyCloudPaintTexture");
         /// <summary> x: strength of the painted edges, y: repeats of the texture, z: 1 when it is an sRGB texture, w: 1 when it has mipmaps. </summary>
         public static readonly int CloudPaint = Shader.PropertyToID("_CozyCloudPaint");

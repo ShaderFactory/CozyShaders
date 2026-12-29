@@ -3,6 +3,14 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.3.5] - 2026-12-29
+
+### Changed
+- The clouds are about five times cheaper to draw, and so is their shadow map: with 32 layers at 1920x1080 on an RTX 3070
+  the sky went from about 11 ms to 2.5 ms. The random values of the noise come from a small texture made at startup
+  instead of being computed for every layer of every pixel, and the fine noise is skipped where it cannot be seen. The
+  clouds look the same; small ones far away can have a slightly different outline.
+
 ## [1.3.4] - 2026-12-29
 
 ### Changed

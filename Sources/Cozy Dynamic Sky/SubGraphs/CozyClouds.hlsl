@@ -11,38 +11,21 @@
 // Upper bound for the loop, so the compiler knows how far it can go. Layers above it are clamped.
 #define COZY_CLOUDS_MAX_LAYERS 32
 
-float CozyCloudsHash(float2 p)
-{
-    p = frac(p * float2(123.34, 456.21));
-    p += dot(p, p + 45.32);
-    return frac(p.x * p.y);
-}
+// Random values for the noise, sent by the Sky Controller (see CloudNoise.cs). Each texel holds the values of the four
+// corners of one noise cell, so one read is enough for a spot. It repeats every 256 cells.
+TEXTURE2D(_CozyCloudNoiseTexture);
+#define COZY_CLOUDS_NOISE_SIZE 256
 
 // Smooth value noise in 0..1.
 float CozyCloudsValueNoise(float2 p)
 {
     float2 cell = floor(p);
-    float2 f = frac(p);
+    float2 f = p - cell;
     float2 u = f * f * (3.0 - 2.0 * f);
-    float a = CozyCloudsHash(cell);
-    float b = CozyCloudsHash(cell + float2(1.0, 0.0));
-    float c = CozyCloudsHash(cell + float2(0.0, 1.0));
-    float d = CozyCloudsHash(cell + float2(1.0, 1.0));
-    return lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
-}
-
-// Four octaves of value noise, in 0..1.
-float CozyCloudsFbm(float2 p)
-{
-    float value = 0.0;
-    float amplitude = 0.5;
-    for (int octave = 0; octave < 4; octave++)
-    {
-        value += amplitude * CozyCloudsValueNoise(p);
-        p = p * 2.03 + 17.1;
-        amplitude *= 0.5;
-    }
-    return value / 0.9375;
+    int2 texel = (int2)cell & (COZY_CLOUDS_NOISE_SIZE - 1);
+    float4 corners = LOAD_TEXTURE2D(_CozyCloudNoiseTexture, texel);
+    float2 row = lerp(corners.xz, corners.yw, u.x);
+    return lerp(row.x, row.y, u.y);
 }
 
 // How much smaller the top and bottom layers are than the widest one, in units of density.
@@ -67,13 +50,48 @@ float CozyCloudsFbm(float2 p)
 // the clouds' outline while they travel; at 0 they keep the same shape forever.
 #define COZY_CLOUDS_MORPH 0.05
 
-// Cloud shape at one slice: a large shape broken up by a finer detail noise, the way the old graph multiplied
-// two Simple Noise nodes. Both drift together with the wind. Returns the density, 0..1.
-float CozyCloudsDensity(float2 uv, float2 wind)
+// One octave of the noise at p: each is about twice as fine as the last.
+float CozyCloudsOctave(float2 p, int octave)
 {
-    float shape = CozyCloudsFbm(uv + wind);
-    float detail = CozyCloudsFbm((uv + wind * (1.0 + COZY_CLOUDS_MORPH)) * 3.1);
-    return shape * 0.75 + detail * 0.25;
+    // The same as repeating p = p * 2.03 + 17.1 once per octave.
+    const float2 scaleOffset[4] =
+    {
+        float2(1.0, 0.0), float2(2.03, 17.1), float2(4.1209, 51.813), float2(8.365427, 122.28039),
+    };
+    return CozyCloudsValueNoise(p * scaleOffset[octave].x + scaleOffset[octave].y);
+}
+
+// How far inside the edge of a layer this spot is: the cloud's density minus Threshold. The density (0..1) is a large
+// shape of four octaves (75%) broken up by a finer detail noise of four more (25%), the way the old graph multiplied
+// two Simple Noise nodes. Both drift together with the wind.
+// This is the most expensive part of the clouds, so the octaves are added from the strongest to the weakest and the
+// rest is skipped as soon as it cannot matter: the result is then only sure to be below Outside or above Inside.
+float CozyCloudsDepth(float2 uv, float2 wind, float threshold, float outside, float inside)
+{
+    float2 shape = uv + wind;
+    float2 detail = (uv + wind * (1.0 + COZY_CLOUDS_MORPH)) * 3.1;
+
+    float depth = -threshold;
+    depth += CozyCloudsOctave(shape, 0) * 0.4 + CozyCloudsOctave(shape, 1) * 0.2;
+    // The other octaves can still add up to 0.4.
+    if (depth + 0.4 <= outside || depth >= inside)
+    {
+        return depth;
+    }
+
+    depth += CozyCloudsOctave(detail, 0) * (0.4 / 3.0) + CozyCloudsOctave(shape, 2) * 0.1;
+    if (depth + 0.5 / 3.0 <= outside || depth >= inside)
+    {
+        return depth;
+    }
+
+    depth += CozyCloudsOctave(detail, 1) * (0.2 / 3.0) + CozyCloudsOctave(shape, 3) * 0.05;
+    if (depth + 0.05 <= outside || depth >= inside)
+    {
+        return depth;
+    }
+
+    return depth + CozyCloudsOctave(detail, 2) * (0.1 / 3.0) + CozyCloudsOctave(detail, 3) * (0.05 / 3.0);
 }
 
 // How far the view ray travels, from the ground, to reach the cloud layer at this altitude.
@@ -177,7 +195,8 @@ float CozyCloudsFineStroke(float2 uv, int layer, float2 texturePaint)
 }
 
 // How much cloud a ray from Origin (world space) finds in one layer, 0..1. Layer 0 is the bottom one.
-// Depth: how far inside the layer's edge the ray is, in units of density (0 = on the edge, negative = outside).
+// Depth: how far inside the layer's edge the ray is, in units of density (0 = on the edge, negative = outside). Only
+// exact close to the edge.
 // Uv: where the ray crosses the layer.
 float CozyCloudsSlice(float3 Origin, float3 Direction, int Layer, int LayerCount, float2 Wind, float Threshold,
     float EdgeWidth, float Thickness, float Height, float Curvature, float Frequency, float2 Paint,
@@ -198,7 +217,8 @@ float CozyCloudsSlice(float3 Origin, float3 Direction, int Layer, int LayerCount
     // A single layer has no underside or dome.
     float layerThreshold = Threshold + (LayerCount > 1 ? fromWidest * fromWidest * COZY_CLOUDS_TAPER : 0.0);
     layerThreshold -= CozyCloudsPaintOffset(Uv + Wind, Layer, Paint);
-    Depth = CozyCloudsDensity(Uv, Wind) - layerThreshold;
+    // Far inside, neither the edge nor the silver lining can tell how deep it is.
+    Depth = CozyCloudsDepth(Uv, Wind, layerThreshold, -0.5 * EdgeWidth, max(0.5 * EdgeWidth, COZY_CLOUDS_RIM_WIDTH * 8.0));
 
     // 0 at the outer side of the edge, 1 at the inner one. The strokes cover the edge little by little, like a dry
     // brush: the light ones first, the dark ones last, with tones in between.
@@ -362,15 +382,16 @@ void CozyClouds_float(float3 ViewDir, float3 SunDirection, float3 SunColor, floa
 
     // How much of what is behind the layers so far still shows.
     float transmittance = 1.0;
-    // Without a visible glow, the layers hidden behind the others can be skipped.
-    bool hasRim = max(rimLight.r, max(rimLight.g, rimLight.b)) > 0.01;
+    // How deep inside the cloud the glow can still be seen, 0 when it is too weak to see at all.
+    float rimBrightness = max(rimLight.r, max(rimLight.g, rimLight.b));
+    float rimReach = COZY_CLOUDS_RIM_WIDTH * clamp(log(max(rimBrightness, 1e-4) / 0.004), 0.0, 4.0);
 
     // From the bottom layer, the closest one, to the top: each layer only shows where the ones below leave it open.
     for (int layer = 0; layer < COZY_CLOUDS_MAX_LAYERS; layer++)
     {
         // The glow needs the outline of the whole cloud, so with it the hidden layers count until the spot is known to
         // be deep inside.
-        bool hidden = transmittance < 0.01 && (!hasRim || cloudDepth > COZY_CLOUDS_RIM_WIDTH * 4.0);
+        bool hidden = transmittance < 0.01 && cloudDepth >= rimReach;
         if (layer >= layerCount || hidden)
         {
             break;

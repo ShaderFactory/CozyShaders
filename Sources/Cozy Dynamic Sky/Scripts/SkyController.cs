@@ -357,6 +357,8 @@ namespace ShaderFactory.CozyShaders
             Shader.SetGlobalVectorArray(SkyShaderProperties.CloudLayerColors, cloudLayerColors);
             Shader.SetGlobalColor(SkyShaderProperties.CloudGroundLight, look.ambientGroundColor);
 
+            Shader.SetGlobalTexture(SkyShaderProperties.CloudNoiseTexture, CloudNoise.Texture);
+
             Texture2D paint = look.cloudPaintTexture;
             bool isSrgb = paint != null && paint.isDataSRGB && QualitySettings.activeColorSpace == ColorSpace.Linear;
             Shader.SetGlobalTexture(SkyShaderProperties.CloudPaintTexture, paint != null ? paint : Texture2D.grayTexture);
