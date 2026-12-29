@@ -3,6 +3,12 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.8.1] - 2026-12-29
+
+### Changed
+- The moon sprite (`CozyMoon`) is now a hand-painted one, at 2048 x 2048. The Default Sky Profile, new profiles and
+  profiles with an empty **Moon Sprite** all show it.
+
 ## [1.8.0] - 2026-12-29
 
 ### Added
