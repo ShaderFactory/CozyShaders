@@ -62,10 +62,18 @@ namespace ShaderFactory.CozyShaders
         [Range(0f, 1f)] public float cloudCurvature = 0.05f;
         [Tooltip("How many clouds fit in the same patch of sky. Bigger values make smaller, busier clouds.")]
         [Min(0f)] public float cloudFrequency = 1f;
-        [Tooltip("How many stacked slices make up the clouds. More look thicker and smoother but cost more.")]
+        [Tooltip("How many stacked layers make up the clouds. Each one shows as its own band of color; more cost more.")]
         [Range(1, 32)] public int cloudLayers = 8;
         [Tooltip("How much thin cloud edges glow when the sun is behind them.")]
         [Min(0f)] public float cloudSilverLining = 1f;
+        [Tooltip("Color of the cloud layers: left is the bottom layer (the wide outer band), right is the top one (the core). At noon the colors show as picked; the sun tints them at sunrise and sunset and the sky at night.")]
+        public Gradient cloudLayerColors = SkyProfileDefaults.CreateCloudLayerGradient();
+        [Tooltip("Seamless hand-painted texture, in grays, that cuts the edge of every layer. Lighter strokes push the edge out, darker ones pull it in, middle gray leaves it alone. Empty keeps plain edges.")]
+        public Texture2D cloudPaintTexture;
+        [Tooltip("How far the painted strokes move the edges of the layers.")]
+        [Range(0f, 1f)] public float cloudPaintStrength = 0.5f;
+        [Tooltip("How many times the painted texture repeats. Bigger values make smaller strokes.")]
+        [Min(0.01f)] public float cloudPaintScale = 1f;
 
         /// <summary> The look of this profile at <paramref name="timeOfDayHours"/> (0 to 24). </summary>
         public SkyLook Evaluate(float timeOfDayHours)
@@ -110,6 +118,12 @@ namespace ShaderFactory.CozyShaders
             look.cloudFrequency = cloudFrequency;
             look.cloudLayers = cloudLayers;
             look.cloudSilverLining = cloudSilverLining;
+            look.cloudLayerColors = cloudLayerColors;
+            look.cloudLayerColorsFrom = null;
+            look.cloudLayerColorsBlend = 1f;
+            look.cloudPaintTexture = cloudPaintTexture;
+            look.cloudPaintStrength = cloudPaintTexture != null ? cloudPaintStrength : 0f;
+            look.cloudPaintScale = cloudPaintScale;
 
             return look;
         }

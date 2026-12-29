@@ -333,10 +333,34 @@ namespace ShaderFactory.CozyShaders
             Shader.SetGlobalFloat(SkyShaderProperties.CloudFrequency, look.cloudFrequency);
             Shader.SetGlobalFloat(SkyShaderProperties.CloudLayers, look.cloudLayers);
             Shader.SetGlobalFloat(SkyShaderProperties.CloudSilverLining, look.cloudSilverLining);
+            SetCloudPaintGlobals(look);
 
             Shader.SetGlobalFloat(SkyShaderProperties.Daylight, daylight);
             Shader.SetGlobalColor(SkyShaderProperties.SunColor, look.sunColor);
             Shader.SetGlobalColor(SkyShaderProperties.FogColor, look.fogColor);
+        }
+
+        private static readonly Vector4[] cloudLayerColors = new Vector4[SkyShaderProperties.MaxCloudLayers];
+
+        /// <summary> The color of every cloud layer and the hand-painted texture that cuts their edges. </summary>
+        private static void SetCloudPaintGlobals(SkyLook look)
+        {
+            // The same count the shader gets when it rounds the layers.
+            int layerCount = Mathf.Clamp(Mathf.FloorToInt(look.cloudLayers + 0.5f), 1, cloudLayerColors.Length);
+            for (int layer = 0; layer < cloudLayerColors.Length; layer++)
+            {
+                float height = layerCount > 1 ? Mathf.Clamp01(layer / (layerCount - 1f)) : 0f;
+                Color color = look.EvaluateCloudLayerColor(height);
+                // Unlike SetGlobalColor, arrays are sent as they are, so convert the colors here.
+                cloudLayerColors[layer] = QualitySettings.activeColorSpace == ColorSpace.Linear ? color.linear : color;
+            }
+            Shader.SetGlobalVectorArray(SkyShaderProperties.CloudLayerColors, cloudLayerColors);
+
+            Texture2D paint = look.cloudPaintTexture;
+            bool isSrgb = paint != null && paint.isDataSRGB && QualitySettings.activeColorSpace == ColorSpace.Linear;
+            Shader.SetGlobalTexture(SkyShaderProperties.CloudPaintTexture, paint != null ? paint : Texture2D.grayTexture);
+            Shader.SetGlobalVector(SkyShaderProperties.CloudPaint,
+                new Vector4(paint != null ? look.cloudPaintStrength : 0f, look.cloudPaintScale, isSrgb ? 1f : 0f, 0f));
         }
 
         private void UpdateEvents(float sunHeight)

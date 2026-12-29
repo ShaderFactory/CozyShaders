@@ -92,6 +92,16 @@ namespace ShaderFactory.CozyShaders
             return FromSunHeight(old.Evaluate, DayKeyTimes);
         }
 
+        /// <summary> Cloud layers from the bottom (soft blue shade) to the top (warm white). </summary>
+        public static Gradient CreateCloudLayerGradient()
+        {
+            return MakeGradient(
+                (0f, Hex("#A9BFDB")),
+                (0.35f, Hex("#CFDCEB")),
+                (0.7f, Hex("#F3F1EC")),
+                (1f, Hex("#FFFBF0")));
+        }
+
         public static Gradient CreateFogGradient()
         {
             Gradient old = MakeGradient(

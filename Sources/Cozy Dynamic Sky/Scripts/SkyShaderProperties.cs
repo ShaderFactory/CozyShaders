@@ -28,6 +28,13 @@ namespace ShaderFactory.CozyShaders
         public static readonly int CloudFrequency = Shader.PropertyToID("_CozyCloudFrequency");
         public static readonly int CloudLayers = Shader.PropertyToID("_CozyCloudLayers");
         public static readonly int CloudSilverLining = Shader.PropertyToID("_CozyCloudSilverLining");
+        /// <summary> Color of each cloud layer, bottom first (<see cref="MaxCloudLayers"/> entries). </summary>
+        public static readonly int CloudLayerColors = Shader.PropertyToID("_CozyCloudLayerColors");
+        public static readonly int CloudPaintTexture = Shader.PropertyToID("_CozyCloudPaintTexture");
+        /// <summary> x: strength of the painted edges, y: repeats of the texture, z: 1 when it is an sRGB texture. </summary>
+        public static readonly int CloudPaint = Shader.PropertyToID("_CozyCloudPaint");
+        /// <summary> Most layers the clouds can have. The same as COZY_CLOUDS_MAX_LAYERS in CozyClouds.hlsl. </summary>
+        public const int MaxCloudLayers = 32;
 
         // Not used by the sky itself; set for other shaders that want to follow the time of day.
         /// <summary> Time of day in hours, 0 to 24. </summary>

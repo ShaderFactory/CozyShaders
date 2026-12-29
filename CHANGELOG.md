@@ -3,6 +3,22 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-29
+
+### Added
+- **Cloud Layer Colors** on the Sky Profile: a gradient with the color of each cloud layer, from the bottom layer (left,
+  the wide outer band) to the top one (right, the core). At noon the colors show as picked; the sun tints them at
+  sunrise and sunset, more on the top layers, and the sky tints them at night.
+- **Cloud Paint Texture** on the Sky Profile, with **Cloud Paint Strength** and **Cloud Paint Scale**: a seamless
+  hand-painted texture, in grays, that cuts the edge of every layer. Lighter strokes push the edge out, darker ones
+  pull it in, middle gray leaves it alone. Empty keeps plain edges. The cloud shadows follow the painted edges.
+
+### Changed
+- The cloud layers show again as separate bands, each with one flat color. They no longer start at a random height per
+  pixel, which blended them into a soft gradient, and no longer have soft shading inside. Existing Sky Profiles get
+  this look with the default layer colors.
+- **Cloud Contrast** gives much sharper edges at the same value.
+
 ## [1.1.1] - 2026-12-28
 
 ### Changed

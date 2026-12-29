@@ -3,10 +3,9 @@
 
 // Layered sky clouds for the Cozy Dynamic Sky (used by the Sub_CozyClouds subgraph).
 //
-// The clouds are a stack of flat slices. Every slice is the view direction projected on a ceiling plane
-// (xz / y), sampled with a slightly bigger scale than the slice below it. Seen from the ground that is the
-// same as a slightly higher plane, so the slices drift apart as the view turns and the stack reads as
-// one thick, soft cloud. The slices are composited front to back, bottom slice first.
+// The clouds are a stack of flat layers. Every layer is the view direction projected on a ceiling plane (xz / y), a
+// bit higher than the layer below it, so the layers drift apart as the view turns. Each layer has its own flat color
+// and an edge cut by a hand-painted texture; the layers are painted bottom first, one over the other.
 
 // Upper bound for the loop, so the compiler knows how far it can go. Layers above it are clamped.
 #define COZY_CLOUDS_MAX_LAYERS 32
@@ -45,6 +44,9 @@ float CozyCloudsFbm(float2 p)
     return value / 0.9375;
 }
 
+// How much smaller the top layer is than the bottom one, in units of density.
+#define COZY_CLOUDS_TAPER 0.22
+
 // How much the detail noise slides over the large shape, as a fraction of the drift. This is what slowly changes
 // the clouds' outline while they travel; at 0 they keep the same shape forever.
 #define COZY_CLOUDS_MORPH 0.05
@@ -79,21 +81,62 @@ float CozyCloudsLayerDistance(float viewHeight, float altitude, float curvature)
 // start at 0: without the component the clouds follow the camera.
 float _CozyCloudWorldScale;
 
-// How much cloud a ray from Origin (world space) finds in one slice, 0..1. Height01: 0 = bottom slice, 1 = top.
-// Uv and SliceThreshold: where the ray crosses the slice, to sample the cloud around it.
-float CozyCloudsSlice(float3 Origin, float3 Direction, float Height01, float2 Wind, float Threshold, float Sharpness,
-    float Thickness, float Height, float Curvature, float Frequency, out float2 Uv, out float SliceThreshold)
+// Set by the Sky Controller from the Sky Profile: the color of each layer, bottom first.
+float4 _CozyCloudLayerColors[COZY_CLOUDS_MAX_LAYERS];
+
+// Hand-painted texture that cuts the edge of every layer (Cloud Paint Texture of the Sky Profile), in grays:
+// lighter strokes push the edge out, darker strokes pull it in, middle gray leaves it alone.
+TEXTURE2D(_CozyCloudPaintTexture);
+// x: strength (0 = plain edges), y: repeats, z: 1 when the texture is imported as sRGB. Globals start at 0.
+float4 _CozyCloudPaint;
+
+// Which mip of the paint texture to read. Taken from the lowest layer for the whole stack, because the loop over the
+// layers cannot measure it by itself.
+float CozyCloudsPaintLod(float3 Origin, float3 Direction, float Height, float Curvature, float Frequency)
 {
-    // Each slice is a shell at its own altitude: the top of the stack sits Thickness * 0.5 above Height.
-    float altitude = max(Height, 0.01) + Height01 * max(Thickness, 0.0) * 0.5;
+    float width, texHeight;
+    _CozyCloudPaintTexture.GetDimensions(width, texHeight);
+    float altitude = max(max(Height, 0.01) - Origin.y * _CozyCloudWorldScale, 0.01);
+    float2 crossing = Origin.xz * _CozyCloudWorldScale
+        + Direction.xz * CozyCloudsLayerDistance(Direction.y, altitude, max(Curvature, 0.0));
+    float2 texel = crossing * Frequency * 0.35 * _CozyCloudPaint.y * float2(width, texHeight);
+    float2 dx = ddx(texel);
+    float2 dy = ddy(texel);
+    return max(0.5 * log2(max(max(dot(dx, dx), dot(dy, dy)), 1e-8)), 0.0);
+}
+
+// How far the painted strokes move the edge of a layer at this spot, in units of density.
+float CozyCloudsPaintOffset(float2 uv, int layer, float lod)
+{
+    if (_CozyCloudPaint.x <= 0.0)
+    {
+        return 0.0;
+    }
+
+    // Every layer reads another part of the texture, so the strokes of two layers never line up.
+    float2 layerOffset = frac(layer * float2(0.7549, 0.5698));
+    float paint = SAMPLE_TEXTURE2D_LOD(_CozyCloudPaintTexture, sampler_LinearRepeat, uv * _CozyCloudPaint.y + layerOffset, lod).r;
+    // Undo the sRGB conversion, so the gray that looks like the middle to the painter is the middle here.
+    paint = _CozyCloudPaint.z > 0.5 ? pow(saturate(paint), 1.0 / 2.2) : paint;
+    return (paint - 0.5) * _CozyCloudPaint.x * 0.4;
+}
+
+// How much cloud a ray from Origin (world space) finds in one layer, 0..1. Layer 0 is the bottom one.
+float CozyCloudsSlice(float3 Origin, float3 Direction, int Layer, int LayerCount, float2 Wind, float Threshold,
+    float Sharpness, float Thickness, float Height, float Curvature, float Frequency, float PaintLod)
+{
+    // 0 = bottom layer, 1 = top layer.
+    float height01 = LayerCount > 1 ? Layer / (LayerCount - 1.0) : 0.0;
+    // Each layer is a shell at its own altitude: the top of the stack sits Thickness * 0.5 above Height.
+    float altitude = max(Height, 0.01) + height01 * max(Thickness, 0.0) * 0.5;
     float3 origin = Origin * _CozyCloudWorldScale;
     altitude = max(altitude - origin.y, 0.01);
     float2 crossing = origin.xz + Direction.xz * CozyCloudsLayerDistance(Direction.y, altitude, max(Curvature, 0.0));
-    Uv = crossing * Frequency * 0.35;
-    // Higher slices keep only the cores. Growing with height squared keeps the sides upright and rounds
-    // the top like a dome, where a straight ramp makes pointed, spiky tops.
-    SliceThreshold = Threshold + Height01 * Height01 * 0.35;
-    return CozyCloudsShape(Uv, Wind, SliceThreshold, Sharpness);
+    float2 uv = crossing * Frequency * 0.35;
+    // Higher layers keep only the cores.
+    float layerThreshold = Threshold + height01 * COZY_CLOUDS_TAPER;
+    layerThreshold -= CozyCloudsPaintOffset(uv + Wind, Layer, PaintLod);
+    return CozyCloudsShape(uv, Wind, layerThreshold, Sharpness);
 }
 
 float2 CozyCloudsWind(float Speed, float Time)
@@ -103,14 +146,7 @@ float2 CozyCloudsWind(float Speed, float Time)
 
 float CozyCloudsSharpness(float Contrast)
 {
-    return 2.0 + max(Contrast, 0.0) * 6.0;
-}
-
-// Each slice is thinner when there are more of them, but not by the full count, so more layers make
-// the clouds a bit thicker and fuller instead of only smoother.
-float CozyCloudsSliceAlpha(float Cloud, int LayerCount)
-{
-    return 1.0 - pow(saturate(1.0 - Cloud), 3.0 / sqrt((float)LayerCount));
+    return 8.0 + max(Contrast, 0.0) * 40.0;
 }
 
 // Clouds fade out toward the horizon, where they get too small and dense to read.
@@ -128,6 +164,7 @@ float CozyCloudsCover(float3 Origin, float3 Direction, float Layers, float Cover
     float2 wind = CozyCloudsWind(Speed, Time);
     float threshold = 1.0 - saturate(Coverage);
     float sharpness = CozyCloudsSharpness(Contrast);
+    float paintLod = CozyCloudsPaintLod(Origin, Direction, Height, Curvature, Frequency);
 
     float transmittance = 1.0;
     for (int layer = 0; layer < COZY_CLOUDS_MAX_LAYERS; layer++)
@@ -137,13 +174,9 @@ float CozyCloudsCover(float3 Origin, float3 Direction, float Layers, float Cover
             break;
         }
 
-        // The sky starts each slice at a random height per pixel; the middle of that range is its average.
-        float height = layerCount > 1 ? (layer + 0.5) / layerCount : 0.0;
-        float2 uv;
-        float sliceThreshold;
-        float cloud = CozyCloudsSlice(Origin, Direction, height, wind, threshold, sharpness, Thickness, Height,
-            Curvature, Frequency, uv, sliceThreshold);
-        transmittance *= 1.0 - CozyCloudsSliceAlpha(cloud, layerCount);
+        float cloud = CozyCloudsSlice(Origin, Direction, layer, layerCount, wind, threshold, sharpness, Thickness, Height,
+            Curvature, Frequency, paintLod);
+        transmittance *= 1.0 - cloud;
     }
 
     return (1.0 - transmittance) * saturate(Opacity) * CozyCloudsHorizonFade(Direction.y);
@@ -183,59 +216,43 @@ void CozyClouds_float(float3 ViewDir, float3 SunDirection, float3 SunColor, floa
 
     int layerCount = clamp((int)round(Layers), 1, COZY_CLOUDS_MAX_LAYERS);
     float2 wind = CozyCloudsWind(Speed, Time);
+    float threshold = 1.0 - saturate(Coverage);
+    float sharpness = CozyCloudsSharpness(Contrast);
+    float paintLod = CozyCloudsPaintLod(_WorldSpaceCameraPos, direction, Height, Curvature, Frequency);
 
     // The Sky Controller sends the direction the sunlight travels in; the clouds need the way to the sun.
     float3 sunDirection = -normalize(SunDirection);
-    // Sunlight on the clouds fades out as the sun sets, so at night only the sky colors light them.
+    // The layers' colors are multiplied by a flat light: the sun's color in the day (white at noon, so the colors
+    // show exactly as picked) and the sky's color at night.
     float sunAbove = saturate(sunDirection.y * 4.0 + 0.25);
-    float3 sunLight = max(SunColor, 0.0) * sunAbove;
     float3 skyLight = lerp(HorizonColor, ZenithColor, 0.5);
-    // A short step toward the sun on the ceiling plane, to see whether cloud above shades this spot.
-    float2 towardSun = sunDirection.xz / max(abs(sunDirection.y), 0.2) * 0.08;
-    float cosToSun = dot(direction, sunDirection);
-    float scatter = CozyCloudsForwardScatter(cosToSun, 0.7);
-    // 1 looking straight at the sun, falling off quickly away from it.
-    float backlit = pow(saturate(cosToSun * 0.5 + 0.5), 6.0);
+    // With a low sun, the bottom layers take more of the sky's color and the top ones the sun's.
+    float highSun = smoothstep(0.1, 0.5, sunDirection.y);
+    // Bright rim where a layer is thin and the sun is behind it.
+    float scatter = CozyCloudsForwardScatter(dot(direction, sunDirection), 0.7);
+    float3 rimLight = max(SunColor, 0.0) * sunAbove * scatter * max(SilverLining, 0.0);
 
-    float threshold = 1.0 - saturate(Coverage);
-    float sharpness = CozyCloudsSharpness(Contrast);
-
-    // A different start between slices for every pixel, so the slices blend into a soft gradient instead of
-    // showing as stair steps where the view is shallow.
-    float jitter = CozyCloudsHash(direction.xz * 937.1 + direction.y * 211.7);
-
-    float transmittance = 1.0;
+    // Every layer is painted over the one below it, like cut paper: each is smaller than the last, so the wide
+    // bottom layers stay visible as bands of their own color around the cores.
     for (int layer = 0; layer < COZY_CLOUDS_MAX_LAYERS; layer++)
     {
-        if (layer >= layerCount || transmittance < 0.01)
+        if (layer >= layerCount)
         {
             break;
         }
 
-        // 0 = bottom slice, 1 = top slice.
-        float height = layerCount > 1 ? saturate((layer + jitter) / layerCount) : 0.0;
-        float2 uv;
-        float sliceThreshold;
-        float cloud = CozyCloudsSlice(_WorldSpaceCameraPos, direction, height, wind, threshold, sharpness, Thickness,
-            Height, Curvature, Frequency, uv, sliceThreshold);
+        float cloud = CozyCloudsSlice(_WorldSpaceCameraPos, direction, layer, layerCount, wind, threshold, sharpness,
+            Thickness, Height, Curvature, Frequency, paintLod);
         if (cloud <= 0.0)
         {
             continue;
         }
 
-        float sliceAlpha = CozyCloudsSliceAlpha(cloud, layerCount);
-        float shade = CozyCloudsShape(uv + towardSun, wind, sliceThreshold, sharpness);
-        float direct = lerp(1.0, 0.45, shade) * lerp(0.75, 1.0, height);
-        // With the sun behind the clouds, their thick cores go darker so the glowing edges stand out.
-        direct *= lerp(1.0, 0.5, backlit * cloud);
-        // Thin parts (cloud near 0 or the start of an edge) let the most light through.
-        float thinness = saturate(1.0 - cloud) * saturate(cloud * 4.0);
-        float silver = scatter * thinness * max(SilverLining, 0.0) * 1.5;
-
-        float3 sliceColor = skyLight * lerp(0.8, 1.0, height) + sunLight * (direct + silver);
-        Color += transmittance * sliceAlpha * sliceColor;
-        Alpha += transmittance * sliceAlpha;
-        transmittance *= 1.0 - sliceAlpha;
+        float height01 = layerCount > 1 ? layer / (layerCount - 1.0) : 1.0;
+        float3 light = lerp(skyLight, max(SunColor, 0.0), sunAbove * lerp(lerp(0.3, 1.0, height01), 1.0, highSun));
+        float3 layerColor = _CozyCloudLayerColors[layer].rgb * light + rimLight * (1.0 - cloud);
+        Color = lerp(Color, layerColor, cloud);
+        Alpha = lerp(Alpha, 1.0, cloud);
     }
 
     float strength = saturate(Opacity) * horizonFade;

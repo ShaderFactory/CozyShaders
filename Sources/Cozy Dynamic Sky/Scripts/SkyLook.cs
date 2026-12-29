@@ -41,6 +41,23 @@ namespace ShaderFactory.CozyShaders
         // Kept as a float so it can blend between profiles; the shader rounds it to whole layers.
         public float cloudLayers;
         public float cloudSilverLining;
+        /// <summary> Colors of the cloud layers, bottom to top. Read them with <see cref="EvaluateCloudLayerColor"/>. </summary>
+        public Gradient cloudLayerColors;
+        // While two profiles blend: the colors being left behind, and how far the blend is (1 = done).
+        public Gradient cloudLayerColorsFrom;
+        public float cloudLayerColorsBlend;
+        public Texture2D cloudPaintTexture;
+        public float cloudPaintStrength;
+        public float cloudPaintScale;
+
+        /// <summary> Color of the cloud layer at <paramref name="height"/>: 0 is the bottom layer, 1 the top one. </summary>
+        public Color EvaluateCloudLayerColor(float height)
+        {
+            Color color = cloudLayerColors != null ? cloudLayerColors.Evaluate(height) : Color.white;
+            return cloudLayerColorsFrom != null
+                ? Color.Lerp(cloudLayerColorsFrom.Evaluate(height), color, cloudLayerColorsBlend)
+                : color;
+        }
 
         /// <summary> Blends every value from <paramref name="from"/> to <paramref name="to"/>. </summary>
         public static SkyLook Lerp(SkyLook from, SkyLook to, float amount)
@@ -80,6 +97,25 @@ namespace ShaderFactory.CozyShaders
             result.cloudFrequency = Mathf.Lerp(from.cloudFrequency, to.cloudFrequency, t);
             result.cloudLayers = Mathf.Lerp(from.cloudLayers, to.cloudLayers, t);
             result.cloudSilverLining = Mathf.Lerp(from.cloudSilverLining, to.cloudSilverLining, t);
+
+            result.cloudLayerColors = to.cloudLayerColors;
+            result.cloudLayerColorsFrom = from.cloudLayerColors;
+            result.cloudLayerColorsBlend = t;
+
+            if (from.cloudPaintTexture == to.cloudPaintTexture)
+            {
+                result.cloudPaintTexture = to.cloudPaintTexture;
+                result.cloudPaintStrength = Mathf.Lerp(from.cloudPaintStrength, to.cloudPaintStrength, t);
+                result.cloudPaintScale = Mathf.Lerp(from.cloudPaintScale, to.cloudPaintScale, t);
+            }
+            else
+            {
+                // Two textures cannot blend: the old strokes fade out until halfway, then the new ones fade in.
+                SkyLook visible = t < 0.5f ? from : to;
+                result.cloudPaintTexture = visible.cloudPaintTexture;
+                result.cloudPaintStrength = visible.cloudPaintStrength * Mathf.Abs(t * 2f - 1f);
+                result.cloudPaintScale = visible.cloudPaintScale;
+            }
 
             return result;
         }
