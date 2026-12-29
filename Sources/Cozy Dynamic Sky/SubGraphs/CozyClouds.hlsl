@@ -100,6 +100,9 @@ float4 _CozyCloudGroundLight;
 // Hand-painted texture that cuts the edge of every layer (Cloud Paint Texture of the Sky Profile), in grays:
 // strokes lighter than the texture's average push the edge out, darker ones pull it in.
 TEXTURE2D(_CozyCloudPaintTexture);
+// Unity reads the filter and wrap mode from the name. URP's own sampler_LinearRepeat does not exist in the Shader Graph
+// previews, which left them without the clouds.
+SAMPLER(sampler_CozyCloudPaint_Linear_Repeat);
 // x: strength (0 = plain edges), y: repeats, z: 1 when the texture is imported as sRGB,
 // w: 1 when it has mipmaps. Globals start at 0.
 float4 _CozyCloudPaint;
@@ -137,7 +140,7 @@ float CozyCloudsPaintOffset(float2 uv, int layer, float lod)
 
     // Every layer reads another part of the texture, so the strokes of two layers never line up.
     float2 layerOffset = frac(layer * float2(0.7549, 0.5698));
-    float paint = SAMPLE_TEXTURE2D_LOD(_CozyCloudPaintTexture, sampler_LinearRepeat, uv * _CozyCloudPaint.y + layerOffset, lod).r;
+    float paint = SAMPLE_TEXTURE2D_LOD(_CozyCloudPaintTexture, sampler_CozyCloudPaint_Linear_Repeat, uv * _CozyCloudPaint.y + layerOffset, lod).r;
     // Undo the sRGB conversion, so the gray that looks like the middle to the painter is the middle here.
     paint = _CozyCloudPaint.z > 0.5 ? pow(saturate(paint), 1.0 / 2.2) : paint;
     // The smallest mip is the texture's average gray. Measured from there, a light or dark texture does not make the
@@ -145,7 +148,7 @@ float CozyCloudsPaintOffset(float2 uv, int layer, float lod)
     float average = 0.5;
     if (_CozyCloudPaint.w > 0.5)
     {
-        average = SAMPLE_TEXTURE2D_LOD(_CozyCloudPaintTexture, sampler_LinearRepeat, float2(0.5, 0.5), 16.0).r;
+        average = SAMPLE_TEXTURE2D_LOD(_CozyCloudPaintTexture, sampler_CozyCloudPaint_Linear_Repeat, float2(0.5, 0.5), 16.0).r;
         average = _CozyCloudPaint.z > 0.5 ? pow(saturate(average), 1.0 / 2.2) : average;
     }
     return (paint - average) * _CozyCloudPaint.x * 0.4;

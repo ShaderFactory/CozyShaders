@@ -3,6 +3,12 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.3.2] - 2026-12-29
+
+### Fixed
+- The Shader Graph previews of the sky failed with "undeclared identifier 'sampler_LinearRepeat'" since 1.2.0. The sky
+  in the scene was not affected.
+
 ## [1.3.1] - 2026-12-29
 
 ### Fixed
