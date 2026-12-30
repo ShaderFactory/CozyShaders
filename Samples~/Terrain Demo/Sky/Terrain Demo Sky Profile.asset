@@ -136,8 +136,19 @@ MonoBehaviour:
   sunDiscColor: {r: 1, g: 0.68, b: 0, a: 1}
   sunSize: 0.03
   sunDiscIntensity: 20.03
+  sunSprite: {fileID: 0}
+  sunGlowColor: {r: 1, g: 0.82, b: 0.55, a: 1}
+  sunGlowSize: 10
+  sunGlowStrength: 0.412
   moonColor: {r: 0.8915094, g: 0.91603774, b: 1, a: 1}
   moonIntensity: 0.4
+  moonDiscColor: {r: 1, g: 1, b: 1, a: 1}
+  moonSize: 0.049
+  moonDiscIntensity: 1
+  moonSprite: {fileID: 0}
+  moonGlowColor: {r: 0.7877358, g: 0.85940945, b: 1, a: 1}
+  moonGlowSize: 9.13
+  moonGlowStrength: 0.732
   ambientSkyColor:
     serializedVersion: 2
     key0: {r: 0.08904416, g: 0.35983905, b: 0.6509434, a: 1}

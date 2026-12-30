@@ -3,6 +3,13 @@
 All notable changes to Cozy Shaders are recorded here. The package follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.8.3] - 2026-12-30
+
+### Changed
+- The **Terrain Demo** sample's Sky Profile has the sun and moon settings tuned in the test project: sun glow strength 0.412,
+  moon size 0.049, moon glow size 9.13 and strength 0.732, a lighter moon glow color. It uses the package's sun and
+  moon sprites.
+
 ## [1.8.2] - 2026-12-29
 
 ### Changed
